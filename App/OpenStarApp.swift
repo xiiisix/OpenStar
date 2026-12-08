@@ -6,6 +6,7 @@ import OpenStarMetal
 import OpenStarShaders
 import OpenStarMotion
 import OpenStarVision
+import OpenStarFFmpeg
 
 @main
 struct OpenStarApp: App {
@@ -19,6 +20,7 @@ struct OpenStarApp: App {
 struct BootstrapStatusView: View {
     @State private var qrRoundTripStatus: String = "Verifying..."
     @State private var metalPipelineStatus: String = "Verifying..."
+    @State private var ffmpegStatus: String = "Verifying..."
 
     private let effectCount = EffectCatalog.allDescriptors.count
     private let presetCount = GraphPresetLibrary.builtInPresets.count
@@ -46,11 +48,16 @@ struct BootstrapStatusView: View {
                 Section("QR Preset Engine (OSQR1 / LZFSE)") {
                     LabeledContent("Codec Self-Check", value: qrRoundTripStatus)
                 }
+
+                Section("FFmpeg Media Engine") {
+                    LabeledContent("FFmpeg Runtime", value: ffmpegStatus)
+                }
             }
             .navigationTitle("OpenStar")
             .task {
                 metalPipelineStatus = runMetalSelfCheck()
                 qrRoundTripStatus = runQRSelfCheck()
+                ffmpegStatus = await runFFmpegSelfCheck()
             }
         }
     }
@@ -65,6 +72,16 @@ struct BootstrapStatusView: View {
             return "\(context.device.name) (\(fxPipeline.supportedEffects.count) shaders + Motion & Vision GPU ready)"
         } catch {
             return "Unavailable: \(error.localizedDescription)"
+        }
+    }
+
+    private func runFFmpegSelfCheck() async -> String {
+        guard FFmpegEngine.isLinked else { return "Not linked" }
+        do {
+            let result = try await FFmpegEngine.run(["-hide_banner", "-version"])
+            return result.succeeded ? "Ready (FFmpeg \(FFmpegEngine.ffmpegVersion))" : "Error \(result.returnCode)"
+        } catch {
+            return "Error: \(error.localizedDescription)"
         }
     }
 

@@ -33,10 +33,18 @@ let package = Package(
         .library(
             name: "OpenStarVision",
             targets: ["OpenStarVision"]
+        ),
+        .library(
+            name: "OpenStarFFmpeg",
+            targets: ["OpenStarFFmpeg"]
         )
         // Future Phase 7-8 library products:
         // .library(name: "OpenStarAudio", targets: ["OpenStarAudio"]),       // Phase 7: Multi-track audio mixer, DSP FX, vDSP waveform & FFT Beat Linker
         // .library(name: "OpenStarUI", targets: ["OpenStarUI"])              // Phase 8: SwiftUI ProMotion Editor Workspace, Camera Recorder & AVAssetWriter exporter
+    ],
+    dependencies: [
+        // FFmpeg 6.0 (LGPL-3.0) prebuilt XCFrameworks + Swift API (ios-arm64 + ios-arm64_x86_64-simulator)
+        .package(url: "https://github.com/jaywcjlove/ffmpeg-kit.git", exact: "1.7.0")
     ],
     targets: [
         .target(
@@ -97,6 +105,34 @@ let package = Package(
             swiftSettings: [
                 .swiftLanguageMode(.v6),
                 .enableUpcomingFeature("ExistentialAny")
+            ]
+        ),
+        .target(
+            name: "OpenStarFFmpeg",
+            dependencies: [
+                .product(name: "ffmpegkit", package: "ffmpeg-kit")
+            ],
+            swiftSettings: [
+                .swiftLanguageMode(.v6),
+                .enableUpcomingFeature("ExistentialAny")
+            ],
+            linkerSettings: [
+                .linkedFramework("AudioToolbox"),
+                .linkedFramework("AVFoundation"),
+                .linkedFramework("CoreMedia"),
+                .linkedFramework("CoreVideo"),
+                .linkedFramework("VideoToolbox"),
+                .linkedLibrary("z"),
+                .linkedLibrary("bz2"),
+                .linkedLibrary("iconv"),
+                .linkedLibrary("c++")
+            ]
+        ),
+        .testTarget(
+            name: "OpenStarFFmpegTests",
+            dependencies: ["OpenStarFFmpeg"],
+            swiftSettings: [
+                .swiftLanguageMode(.v6)
             ]
         ),
         .testTarget(

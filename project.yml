@@ -114,6 +114,8 @@ targets:
         product: OpenStarMotion
       - package: OpenStarPackage
         product: OpenStarVision
+      - package: OpenStarPackage
+        product: OpenStarFFmpeg
       # Required Apple iOS Frameworks
       - sdk: AVFoundation.framework
       - sdk: Metal.framework
