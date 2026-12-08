@@ -224,6 +224,11 @@ public struct MediaTime: Sendable, Codable, Hashable, Comparable {
         return MediaTime(value: overflow ? (l.value >= r.value ? Int64.max : Int64.min) : diff, timescale: commonTs)
     }
 
+    public static prefix func - (rhs: MediaTime) -> MediaTime {
+        let negated = rhs.value == Int64.min ? Int64.max : -rhs.value
+        return MediaTime(value: negated, timescale: rhs.timescale)
+    }
+
     private static func gcd(_ a: UInt64, _ b: UInt64) -> UInt64 {
         var x = a
         var y = b
