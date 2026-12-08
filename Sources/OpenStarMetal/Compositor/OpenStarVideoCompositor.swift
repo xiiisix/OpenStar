@@ -42,7 +42,7 @@ public final class OpenStarVideoCompositionInstruction: NSObject, AVVideoComposi
 /// Zero-copy `AVVideoCompositing` implementation shared by real-time `AVPlayerItem` playback
 /// and hardware `AVAssetExportSession` / `AVAssetReader` baking pipelines.
 public final class OpenStarVideoCompositor: NSObject, AVVideoCompositing, @unchecked Sendable {
-    public var sourcePixelBufferAttributes: [String: Any]? {
+    public var sourcePixelBufferAttributes: [String: any Sendable]? {
         [
             kCVPixelBufferPixelFormatTypeKey as String: [
                 kCVPixelFormatType_32BGRA,
@@ -50,15 +50,15 @@ public final class OpenStarVideoCompositor: NSObject, AVVideoCompositing, @unche
                 kCVPixelFormatType_420YpCbCr8BiPlanarVideoRange
             ],
             kCVPixelBufferMetalCompatibilityKey as String: true,
-            kCVPixelBufferIOSurfacePropertiesKey as String: [:] as [String: Any]
+            kCVPixelBufferIOSurfacePropertiesKey as String: [:] as [String: any Sendable]
         ]
     }
 
-    public var requiredPixelBufferAttributesForRenderContext: [String: Any] {
+    public var requiredPixelBufferAttributesForRenderContext: [String: any Sendable] {
         [
             kCVPixelBufferPixelFormatTypeKey as String: kCVPixelFormatType_32BGRA,
             kCVPixelBufferMetalCompatibilityKey as String: true,
-            kCVPixelBufferIOSurfacePropertiesKey as String: [:] as [String: Any]
+            kCVPixelBufferIOSurfacePropertiesKey as String: [:] as [String: any Sendable]
         ]
     }
 
