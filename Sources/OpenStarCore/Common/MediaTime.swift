@@ -73,11 +73,11 @@ public struct MediaTime: Sendable, Codable, Hashable, Comparable {
 
     public init(value: Int64, timescale: Int32 = MediaTime.canonicalTimescale) {
         self.value = value
-        self.timescale = max(1, timescale)
+        self.timescale = Swift.max(1, timescale)
     }
 
     public init(seconds: Double, timescale: Int32 = MediaTime.canonicalTimescale) {
-        let ts = max(1, timescale)
+        let ts = Swift.max(1, timescale)
         let scaled = (seconds * Double(ts)).rounded()
         if scaled >= Double(Int64.max) {
             self.value = Int64.max
@@ -101,7 +101,7 @@ public struct MediaTime: Sendable, Codable, Hashable, Comparable {
     }
 
     public func converted(toTimescale targetTimescale: Int32) -> MediaTime {
-        let ts = max(1, targetTimescale)
+        let ts = Swift.max(1, targetTimescale)
         if ts == timescale { return self }
         let ratio = (Double(value) * Double(ts)) / Double(timescale)
         let rounded = ratio.rounded()
@@ -141,7 +141,7 @@ public struct MediaTime: Sendable, Codable, Hashable, Comparable {
     private var reducedFraction: (numerator: Int64, denominator: Int64) {
         if value == 0 { return (0, 1) }
         let absVal = value.magnitude
-        let absTs = UInt64(max(1, timescale))
+        let absTs = UInt64(Swift.max(1, timescale))
         let divisor = Self.gcd(absVal, absTs)
         let reducedMag = absVal / divisor
         let reducedDen = Int64(absTs / divisor)
@@ -297,7 +297,7 @@ public extension MediaTime {
     init(_ cmTime: CMTime) {
         if cmTime.isValid && !cmTime.isIndefinite {
             self.value = cmTime.value
-            self.timescale = max(1, cmTime.timescale)
+            self.timescale = Swift.max(1, cmTime.timescale)
         } else {
             self.value = 0
             self.timescale = MediaTime.canonicalTimescale

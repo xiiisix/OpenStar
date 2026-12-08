@@ -73,6 +73,10 @@ public enum EffectShaderLibraryLoader {
     }
 }
 
+private struct ShaderTextureReleaseBox: @unchecked Sendable {
+    let textures: [any MTLTexture]
+}
+
 /// Thread-safe scratch texture pool for multi-pass Dual-Kawase bloom & Sobel edge pyramids.
 private final class KawasePyramidScratchPool: @unchecked Sendable {
     private struct Key: Hashable {
@@ -1118,9 +1122,9 @@ public final class OpenStarEffectPipeline: EffectRenderHook, @unchecked Sendable
         let up0 = try borrow(w0, h0)
 
         let pool = pyramidPool
-        let toRelease = borrowed
+        let releaseBox = ShaderTextureReleaseBox(textures: borrowed)
         commandBuffer.addCompletedHandler { _ in
-            pool.release(toRelease)
+            pool.release(releaseBox.textures)
         }
 
         let offset = max(0.25, radius * 3.5)
@@ -1158,9 +1162,9 @@ public final class OpenStarEffectPipeline: EffectRenderHook, @unchecked Sendable
         let up0 = try borrow(max(1, w / 2), max(1, h / 2))
 
         let pool = pyramidPool
-        let toRelease = borrowed
+        let releaseBox = ShaderTextureReleaseBox(textures: borrowed)
         commandBuffer.addCompletedHandler { _ in
-            pool.release(toRelease)
+            pool.release(releaseBox.textures)
         }
 
         // Full-res Sobel pass

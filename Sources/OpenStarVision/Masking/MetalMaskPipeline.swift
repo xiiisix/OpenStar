@@ -5,6 +5,10 @@ import OpenStarCore
 import OpenStarMetal
 import OpenStarMotion
 
+private struct VisionTextureReleaseBox: @unchecked Sendable {
+    let textures: [any MTLTexture]
+}
+
 private final class VisionScratchPool: @unchecked Sendable {
     private struct Key: Hashable {
         let width: Int
@@ -272,11 +276,11 @@ public final class MetalMaskPipeline: MaskAndMatteRenderHook, @unchecked Sendabl
         )
 
         let pool = scratchPool
-        let toRelease = borrowed
-        let pinnedShared = retainedShared
+        let releaseBox = VisionTextureReleaseBox(textures: borrowed)
+        let retainedBox = VisionTextureReleaseBox(textures: retainedShared)
         commandBuffer.addCompletedHandler { _ in
-            pool.release(toRelease)
-            _ = pinnedShared
+            pool.release(releaseBox.textures)
+            _ = retainedBox.textures
         }
     }
 

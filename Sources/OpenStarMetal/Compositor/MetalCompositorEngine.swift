@@ -23,6 +23,10 @@ public struct LayerTextureSource: @unchecked Sendable {
     }
 }
 
+private struct CompositorTextureReleaseBox: @unchecked Sendable {
+    let textures: [any MTLTexture]
+}
+
 /// Thread-safe checkout/return pool of intermediate render-target textures so concurrent
 /// GPU frames never collide or allocate needlessly.
 private final class ScratchTexturePool: @unchecked Sendable {
@@ -358,9 +362,9 @@ public final class MetalCompositorEngine: @unchecked Sendable {
 
         // Return all borrowed scratch/mask/matte textures once the GPU finishes executing this command buffer
         let pool = texturePool
-        let toRelease = borrowedTextures
+        let releaseBox = CompositorTextureReleaseBox(textures: borrowedTextures)
         commandBuffer.addCompletedHandler { _ in
-            pool.release(toRelease)
+            pool.release(releaseBox.textures)
         }
 
         // 3. Blit final pingA into targetTexture
