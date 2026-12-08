@@ -206,8 +206,8 @@ public final class ObjectTrackSession: @unchecked Sendable {
         smoothing: Double = 0.15
     ) -> MotionTrackData {
         MotionTrackData(
-            sourceLayerID: sourceLayerID,
             name: name,
+            sourceLayerID: sourceLayerID,
             initialBoundingBox: initialBoundingBox,
             samples: recordedSamples,
             applyPosition: applyPosition,
