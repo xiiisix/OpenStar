@@ -1636,12 +1636,20 @@ public enum MegaEffectLibrary {
     }
 
     private static func slug(_ prefix: String, _ title: String) -> String {
-        let cleaned = title.lowercased()
-            .map { ch -> Character in
-                if ch.isLetter || ch.isNumber { return ch }
-                return "_"
+        var cleaned = ""
+        cleaned.reserveCapacity(title.count + 8)
+        for ch in title.lowercased() {
+            if ch == "-" {
+                cleaned.append("_neg_")
+            } else if ch == "+" {
+                cleaned.append("_pos_")
+            } else if ch.isLetter || ch.isNumber {
+                cleaned.append(ch)
+            } else {
+                cleaned.append("_")
             }
-        let collapsed = String(cleaned)
+        }
+        let collapsed = cleaned
             .split(separator: "_")
             .joined(separator: "_")
         return "\(prefix).\(collapsed)"

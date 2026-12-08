@@ -324,6 +324,8 @@ final class ProjectSerializationTests: XCTestCase {
             bitrateMbps: 80.0
         )
 
+        project.updatedAt = fixedDate
+
         let store = ProjectStore()
         let encodedData = try store.encode(project, prettyPrinted: true)
         let decoded = try store.decode(encodedData)

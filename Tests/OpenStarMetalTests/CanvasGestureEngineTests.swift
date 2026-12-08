@@ -23,7 +23,7 @@ final class CanvasGestureEngineTests: XCTestCase {
 
     func testMagneticSnapDetentsFireOnceOnEnterAndEscapeSmoothly() {
         var engine = CanvasGestureEngine()
-        engine.beginGesture(initial: GestureTransformState(positionX: 0.1, rotationZDegrees: 85.0))
+        engine.beginGesture(initial: GestureTransformState(positionX: 0.1, positionY: 0.1, rotationZDegrees: 85.0))
 
         // Enter 90 deg angle lock (85 + 3 = 88 -> within 3.5 deg threshold of 90)
         let u1 = engine.updateSimultaneousGesture(
@@ -55,7 +55,7 @@ final class CanvasGestureEngineTests: XCTestCase {
 
         // Snap to vertical & horizontal center lines
         let u4 = engine.updateSimultaneousGesture(
-            translationNormalized: Vector2D(x: -0.09, y: 0.01),
+            translationNormalized: Vector2D(x: -0.09, y: -0.09),
             scaleFactor: 1.0,
             rotationDeltaDegrees: 0.0
         )
