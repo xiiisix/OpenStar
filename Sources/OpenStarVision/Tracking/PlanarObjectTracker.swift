@@ -8,7 +8,7 @@ import OpenStarMetal
 /// Converts between OpenStar top-left normalized `[0, 1]` coordinates and Apple Vision's
 /// bottom-left normalized `[0, 1]` coordinates.
 public enum VisionCoordinateBridge {
-    public static func toVisionRect(_ rect: NormalizedRect) -> CGRect {
+    public static func toVisionRect(_ rect: OpenStarCore.NormalizedRect) -> CGRect {
         let clampedX = min(max(rect.x, 0.0), 1.0)
         let clampedY = min(max(rect.y, 0.0), 1.0)
         let clampedW = min(max(rect.width, 0.0), 1.0 - clampedX)
@@ -21,13 +21,13 @@ public enum VisionCoordinateBridge {
         )
     }
 
-    public static func fromVisionRect(_ rect: CGRect) -> NormalizedRect {
+    public static func fromVisionRect(_ rect: CGRect) -> OpenStarCore.NormalizedRect {
         let clampedX = min(max(Double(rect.origin.x), 0.0), 1.0)
         let clampedBottom = min(max(Double(rect.origin.y), 0.0), 1.0)
         let clampedW = min(max(Double(rect.size.width), 0.0), 1.0 - clampedX)
         let clampedH = min(max(Double(rect.size.height), 0.0), 1.0 - clampedBottom)
         let topY = max(0.0, 1.0 - (clampedBottom + clampedH))
-        return NormalizedRect(
+        return OpenStarCore.NormalizedRect(
             x: clampedX,
             y: topY,
             width: clampedW,
@@ -40,13 +40,13 @@ public enum VisionCoordinateBridge {
 /// continuous angle unwrapping across ±180°, and zero-phase trajectory smoothing.
 public enum PlanarTrackMath {
     public static func twoPointTransform(
-        referenceA: NormalizedPoint,
-        referenceB: NormalizedPoint,
-        currentA: NormalizedPoint,
-        currentB: NormalizedPoint,
+        referenceA: OpenStarCore.NormalizedPoint,
+        referenceB: OpenStarCore.NormalizedPoint,
+        currentA: OpenStarCore.NormalizedPoint,
+        currentB: OpenStarCore.NormalizedPoint,
         previousRotationDegrees: Double = 0.0
-    ) -> (position: NormalizedPoint, scale: Double, rotationDegrees: Double) {
-        let mid = NormalizedPoint(
+    ) -> (position: OpenStarCore.NormalizedPoint, scale: Double, rotationDegrees: Double) {
+        let mid = OpenStarCore.NormalizedPoint(
             x: 0.5 * (currentA.x + currentB.x),
             y: 0.5 * (currentA.y + currentB.y)
         )
@@ -114,7 +114,7 @@ public enum PlanarTrackMath {
 /// Stateful `VNTrackObjectRequest` tracking session capturing planar motion across video frames.
 public final class ObjectTrackSession: @unchecked Sendable {
     public let sourceLayerID: LayerID
-    public let initialBoundingBox: NormalizedRect
+    public let initialBoundingBox: OpenStarCore.NormalizedRect
     public let isPlanarPrecise: Bool
     public let minConfidence: Double
 
@@ -124,7 +124,7 @@ public final class ObjectTrackSession: @unchecked Sendable {
 
     public init(
         sourceLayerID: LayerID,
-        initialBoundingBox: NormalizedRect,
+        initialBoundingBox: OpenStarCore.NormalizedRect,
         isPlanarPrecise: Bool = true,
         minConfidence: Double = 0.25
     ) {
@@ -161,7 +161,7 @@ public final class ObjectTrackSession: @unchecked Sendable {
            Double(observed.confidence) >= minConfidence {
             currentObservation = observed
             let rect = VisionCoordinateBridge.fromVisionRect(observed.boundingBox)
-            let center = NormalizedPoint(
+            let center = OpenStarCore.NormalizedPoint(
                 x: rect.x + rect.width * 0.5,
                 y: rect.y + rect.height * 0.5
             )
@@ -180,7 +180,7 @@ public final class ObjectTrackSession: @unchecked Sendable {
         }
 
         // Low confidence or brief occlusion: hold previous known position cleanly
-        let fallbackPos = recordedSamples.last?.position ?? NormalizedPoint(
+        let fallbackPos = recordedSamples.last?.position ?? OpenStarCore.NormalizedPoint(
             x: initialBoundingBox.x + initialBoundingBox.width * 0.5,
             y: initialBoundingBox.y + initialBoundingBox.height * 0.5
         )
