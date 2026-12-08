@@ -36,7 +36,8 @@ public struct PrecisionEasingEvaluator: EasingEvaluator, Sendable {
             return (clampedT >= 1.0 ? 1.0 : 0.0, 0.0)
 
         case .cubicBezier(let curve):
-            return solveCubicBezier(curve, xTarget: clampedT)
+            let solved = solveCubicBezier(curve, xTarget: clampedT)
+            return (solved.y, solved.slope)
 
         case .elastic(let amplitude, let period, let direction):
             if clampedT <= 0.0 { return (0.0, 0.0) }
