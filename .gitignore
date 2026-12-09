@@ -30,3 +30,4 @@ TempMedia/
 *.wav
 *.png
 !App/**/*.png
+!Resources/**/*.png
