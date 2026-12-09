@@ -47,6 +47,10 @@ public final class EditorWorkspaceStore {
     @ObservationIgnored public let exporter: OpenStarVideoExporter
     @ObservationIgnored public let timelineExporter: TimelineCompositionExporter
     @ObservationIgnored public let videoFrameCache: VideoFrameSourceCache
+    @ObservationIgnored public let playbackEngine: StudioPlaybackEngine
+    @ObservationIgnored public let voiceoverRecorder: VoiceoverRecorderEngine
+    @ObservationIgnored public let packageManager: ProjectPackageManager
+    @ObservationIgnored public let maskCoordinator: MaskAndTrackingCoordinator
     @ObservationIgnored public let baker: HybridClipBaker
     @ObservationIgnored public let projectStore: ProjectStore = ProjectStore()
 
@@ -73,6 +77,10 @@ public final class EditorWorkspaceStore {
         self.exporter = OpenStarVideoExporter(renderStack: renderStack)
         self.timelineExporter = TimelineCompositionExporter(renderStack: renderStack)
         self.videoFrameCache = VideoFrameSourceCache(deviceContext: renderStack.deviceContext)
+        self.playbackEngine = StudioPlaybackEngine(renderStack: renderStack)
+        self.voiceoverRecorder = VoiceoverRecorderEngine()
+        self.packageManager = ProjectPackageManager()
+        self.maskCoordinator = MaskAndTrackingCoordinator(renderStack: renderStack)
         self.baker = HybridClipBaker(exporter: self.exporter)
         self.activeComposition = MultiLayerComposition(
             name: "Multi-Layer 1",
@@ -545,5 +553,111 @@ public final class EditorWorkspaceStore {
         renderStack.purgeMemoryCaches()
         videoFrameCache.purgeCache()
         lastStatusMessage = "Cleared GPU & frame caches"
+    }
+
+    // MARK: - Phase 10: Masking, Tracking, Voiceover & Package Hygiene
+
+    @discardableResult
+    public func attachAIRotoscopeToSelectedLayer(
+        quality: AIRotoscopeQuality = .accurate,
+        neonOutlineColor: ColorRGBA? = nil,
+        outlineWidth: Double = 0.015
+    ) throws -> LayerMask {
+        guard let layerID = selectedLayerID else {
+            throw OpenStarStudioError.missingActiveLayer
+        }
+        var comp = activeComposition
+        let mask = try maskCoordinator.attachAIRotoscopeMask(
+            to: layerID,
+            in: &comp,
+            quality: quality,
+            neonOutlineColor: neonOutlineColor,
+            outlineWidth: outlineWidth
+        )
+        recordUndoPoint()
+        activeComposition = comp
+        lastStatusMessage = "Attached AI Rotoscope mask"
+        return mask
+    }
+
+    @discardableResult
+    public func attachShapeMaskToSelectedLayer(
+        kind: ShapeMaskKind = .circle,
+        feather: Double = 0.02,
+        inverted: Bool = false
+    ) throws -> LayerMask {
+        guard let layerID = selectedLayerID else {
+            throw OpenStarStudioError.missingActiveLayer
+        }
+        var comp = activeComposition
+        let mask = try maskCoordinator.attachShapeMask(
+            to: layerID,
+            in: &comp,
+            kind: kind,
+            feather: feather,
+            inverted: inverted
+        )
+        recordUndoPoint()
+        activeComposition = comp
+        lastStatusMessage = "Attached Shape mask"
+        return mask
+    }
+
+    public func setTrackMatteForSelectedLayer(_ spec: TrackMatteSpec) throws {
+        guard let layerID = selectedLayerID else {
+            throw OpenStarStudioError.missingActiveLayer
+        }
+        var comp = activeComposition
+        try maskCoordinator.setTrackMatte(spec, for: layerID, in: &comp)
+        recordUndoPoint()
+        activeComposition = comp
+        lastStatusMessage = "Updated Track Matte (\(spec.mode.rawValue))"
+    }
+
+    public func bakeMotionTrackToSelectedLayer(
+        _ track: MotionTrackData,
+        preserveExistingOffset: Bool = true
+    ) throws {
+        guard let layerID = selectedLayerID else {
+            throw OpenStarStudioError.missingActiveLayer
+        }
+        var comp = activeComposition
+        try maskCoordinator.bakeMotionTrack(
+            track,
+            onto: layerID,
+            in: &comp,
+            preserveExistingOffset: preserveExistingOffset
+        )
+        recordUndoPoint()
+        activeComposition = comp
+        lastStatusMessage = "Baked motion track '\(track.name)'"
+    }
+
+    @discardableResult
+    public func attachVoiceoverTake(
+        monoSamples: [Float],
+        sampleRate: Double,
+        clipName: String = "Voiceover"
+    ) throws -> VoiceoverTakeResult {
+        var working = project
+        let result = try VoiceoverRecorderEngine.finalizeRecording(
+            monoSamples: monoSamples,
+            sampleRate: sampleRate,
+            timelineStart: playheadTime,
+            into: &working,
+            projectDirectory: projectDirectory,
+            clipName: clipName
+        )
+        recordUndoPoint()
+        project = working
+        lastStatusMessage = "Recorded voiceover (\(String(format: "%.2fs", result.durationSeconds)))"
+        return result
+    }
+
+    @discardableResult
+    public func pruneUnusedProjectMedia() throws -> Int {
+        let count = try packageManager.pruneUnusedMedia(in: project, projectDirectory: projectDirectory)
+        lastStatusMessage = "Pruned \(count) unused media file(s)"
+        return count
     }
 }

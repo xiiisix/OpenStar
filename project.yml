@@ -129,6 +129,7 @@ targets:
       - sdk: Accelerate.framework
       - sdk: CoreMotion.framework
       - sdk: CoreHaptics.framework
+      - sdk: Photos.framework
       - sdk: PhotosUI.framework
 
 schemes:

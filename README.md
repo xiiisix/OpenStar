@@ -191,17 +191,23 @@ OpenStar/
 │   │   └── Graphics/
 │   │       ├── Typography3DRenderer.swift   # CoreText/CoreGraphics 3D extrusion, arc paths & 6 per-char animators -> Metal
 │   │       └── NeonPaintRenderer.swift      # Pressure-sensitive neon/calligraphic/dashed strokes & frame scribbles -> Metal
-│   └── OpenStarStudio/                      # [Phase 8–9 Backend] Render stack, hardware/timeline export, frame cache, baking, camera & store
+│   └── OpenStarStudio/                      # [Phase 8–10 Backend] Render stack, playback, voiceover, package manager, masks, export & store
 │       ├── OpenStarStudio.swift             # OpenStarRenderStack (Metal/Shaders/Motion/Vision/Audio/FFmpeg + memory purge)
 │       ├── Export/
 │       │   ├── OpenStarVideoExporter.swift  # Hardware AVAssetWriter (H.264/HEVC/ProRes 4444) + FFmpeg audio mux & GIF export
 │       │   └── TimelineCompositionExporter.swift # Full multi-clip Timeline GPU renderer (transitions, inline FX, velocity & audio mix)
 │       ├── Playback/
-│       │   └── VideoFrameSourceCache.swift  # Thread-safe LRU AVAssetImageGenerator/CGImageSource -> Metal .private texture cache
+│       │   ├── VideoFrameSourceCache.swift  # Thread-safe LRU AVAssetImageGenerator/CGImageSource -> Metal .private texture cache
+│       │   └── StudioPlaybackEngine.swift   # 120fps ProMotion CADisplayLink clock, AVAudioEngine preview sync & loop ranges
 │       ├── Baking/
 │       │   └── HybridClipBaker.swift        # Bake/Unbake Multi-Layer/Effects, Hot-Swap DAG invalidation & universal FFmpeg import
 │       ├── Capture/
-│       │   └── LiveCameraCaptureEngine.swift# Multi-lens AVCaptureSession, live Metal FX preview, stop-motion & OSQR1 scanner
+│       │   ├── LiveCameraCaptureEngine.swift# Multi-lens AVCaptureSession, live Metal FX preview, stop-motion & OSQR1 scanner
+│       │   └── VoiceoverRecorderEngine.swift# AVAudioEngine mic capture, vDSP VU metering, WAV writer & .voiceover track attach
+│       ├── Storage/
+│       │   └── ProjectPackageManager.swift  # .openstar bundle CRUD, orphan pruning, DAG audit & iOS Photos Library export bridge
+│       ├── Vision/
+│       │   └── MaskAndTrackingCoordinator.swift # AI Rotoscope, Shape/Pen masks, Track Mattes & MotionTrackBaker studio bridge
 │       └── Workspace/
 │           └── EditorWorkspaceStore.swift   # @MainActor @Observable store (40-deep Undo/Redo, Hot-Swap, Re-Bake, QR, timeline export)
 └── Tests/
@@ -228,7 +234,8 @@ OpenStar/
 - [x] **Phase 6:** Vision AI Rotoscoping, Bezier Pen Masking, Track Mattes & Planar Object Tracker
 - [x] **Phase 7:** `vDSP` Audio Waveform, Beat Detection, Audio Effects Mixer, 4-Band FFT Beat Linker, 3D Text Animator & Neon Paint
 - [x] **Phase 8 (Backend Engines):** Unified `OpenStarRenderStack`, Hardware `AVAssetWriter` + FFmpeg Audio/GIF Export, Hybrid Clip-Baking/Hot-Swap, Live FX/Stop-Motion Camera & `@Observable` `EditorWorkspaceStore`
-- [x] **Phase 9 (Timeline Mastering, Playback Cache & Hardening):** Full Multi-Clip `TimelineCompositionExporter` (transitions + inline FX + multi-track audio mixdown), `VideoFrameSourceCache` LRU GPU decoder, one-tap `reBakeStaleClips()`, memory-warning cache purging & 1024×1024 `AppIcon` asset catalog *(awaiting final UI layer)*
+- [x] **Phase 9 (Timeline Mastering, Playback Cache & Hardening):** Full Multi-Clip `TimelineCompositionExporter` (transitions + inline FX + multi-track audio mixdown), `VideoFrameSourceCache` LRU GPU decoder, one-tap `reBakeStaleClips()`, memory-warning cache purging & 1024×1024 `AppIcon` asset catalog
+- [x] **Phase 10 (Live 120fps Playback, Voiceover, Project Packages & Masking Coordinator):** `StudioPlaybackEngine` (`CADisplayLink` ProMotion + `AVAudioEngine` preview), `VoiceoverRecorderEngine` (`vDSP` VU metering + WAV track attach), `ProjectPackageManager` (bundle CRUD, orphan pruning, DAG audit, iOS Photos Library export), `MaskAndTrackingCoordinator` & full-hook `OpenStarMetalCanvasView` *(awaiting final UI layer)*
 
 ---
 

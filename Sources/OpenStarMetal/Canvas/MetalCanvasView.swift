@@ -21,6 +21,9 @@ public final class OpenStarMetalCanvasView: UIView, MTKViewDelegate, UIGestureRe
     public var selectedLayerID: LayerID?
     public var isAnchorDragMode: Bool = false
     public var onTransformGestureUpdate: ((LayerID, CanvasGestureUpdate) -> Void)?
+    /// Optional custom render hook overriding default Multi-Layer composition drawing
+    /// (e.g., for full multi-clip Timeline preview via `StudioPlaybackEngine`).
+    public var customFrameRenderer: ((any MTLTexture, any MTLCommandBuffer) throws -> Void)?
 
     private var gestureEngine = CanvasGestureEngine()
     private let snapFeedbackGenerator = UIImpactFeedbackGenerator(style: .light)
@@ -31,12 +34,16 @@ public final class OpenStarMetalCanvasView: UIView, MTKViewDelegate, UIGestureRe
     public init(
         frame: CGRect = .zero,
         deviceContext: MetalDeviceContext,
-        effectRenderHook: (any EffectRenderHook)? = nil
+        effectRenderHook: (any EffectRenderHook)? = nil,
+        maskRenderHook: (any MaskAndMatteRenderHook)? = nil,
+        overlayRenderHook: (any OverlayLayerRenderHook)? = nil
     ) {
         self.deviceContext = deviceContext
         self.compositorEngine = MetalCompositorEngine(
             context: deviceContext,
-            effectRenderHook: effectRenderHook
+            effectRenderHook: effectRenderHook,
+            maskRenderHook: maskRenderHook,
+            overlayRenderHook: overlayRenderHook
         )
         self.mtkView = MTKView(frame: frame, device: deviceContext.device)
         super.init(frame: frame)
@@ -70,15 +77,19 @@ public final class OpenStarMetalCanvasView: UIView, MTKViewDelegate, UIGestureRe
 
         let gyroSample = gyroController?.latestSample
         do {
-            try compositorEngine.render(
-                composition: composition,
-                canvas: canvasSettings,
-                at: currentTime,
-                sources: layerTextureSource,
-                gyroSample: gyroSample,
-                targetTexture: drawable.texture,
-                commandBuffer: commandBuffer
-            )
+            if let customRenderer = customFrameRenderer {
+                try customRenderer(drawable.texture, commandBuffer)
+            } else {
+                try compositorEngine.render(
+                    composition: composition,
+                    canvas: canvasSettings,
+                    at: currentTime,
+                    sources: layerTextureSource,
+                    gyroSample: gyroSample,
+                    targetTexture: drawable.texture,
+                    commandBuffer: commandBuffer
+                )
+            }
             commandBuffer.present(drawable)
             commandBuffer.commit()
         } catch {
@@ -292,6 +303,9 @@ public struct MetalCanvasRepresentable: UIViewRepresentable {
     public var selectedLayerID: LayerID?
     public var isAnchorDragMode: Bool
     public var effectRenderHook: (any EffectRenderHook)?
+    public var maskRenderHook: (any MaskAndMatteRenderHook)?
+    public var overlayRenderHook: (any OverlayLayerRenderHook)?
+    public var customFrameRenderer: ((any MTLTexture, any MTLCommandBuffer) throws -> Void)?
     public var onTransformGestureUpdate: ((LayerID, CanvasGestureUpdate) -> Void)?
 
     public init(
@@ -304,6 +318,9 @@ public struct MetalCanvasRepresentable: UIViewRepresentable {
         selectedLayerID: LayerID? = nil,
         isAnchorDragMode: Bool = false,
         effectRenderHook: (any EffectRenderHook)? = nil,
+        maskRenderHook: (any MaskAndMatteRenderHook)? = nil,
+        overlayRenderHook: (any OverlayLayerRenderHook)? = nil,
+        customFrameRenderer: ((any MTLTexture, any MTLCommandBuffer) throws -> Void)? = nil,
         onTransformGestureUpdate: ((LayerID, CanvasGestureUpdate) -> Void)? = nil
     ) {
         self.deviceContext = deviceContext
@@ -315,13 +332,18 @@ public struct MetalCanvasRepresentable: UIViewRepresentable {
         self.selectedLayerID = selectedLayerID
         self.isAnchorDragMode = isAnchorDragMode
         self.effectRenderHook = effectRenderHook
+        self.maskRenderHook = maskRenderHook
+        self.overlayRenderHook = overlayRenderHook
+        self.customFrameRenderer = customFrameRenderer
         self.onTransformGestureUpdate = onTransformGestureUpdate
     }
 
     public func makeUIView(context: Context) -> OpenStarMetalCanvasView {
         let view = OpenStarMetalCanvasView(
             deviceContext: deviceContext,
-            effectRenderHook: effectRenderHook
+            effectRenderHook: effectRenderHook,
+            maskRenderHook: maskRenderHook,
+            overlayRenderHook: overlayRenderHook
         )
         updateViewState(view)
         return view
@@ -339,6 +361,7 @@ public struct MetalCanvasRepresentable: UIViewRepresentable {
         view.gyroController = gyroController
         view.selectedLayerID = selectedLayerID
         view.isAnchorDragMode = isAnchorDragMode
+        view.customFrameRenderer = customFrameRenderer
         view.onTransformGestureUpdate = onTransformGestureUpdate
     }
 }
