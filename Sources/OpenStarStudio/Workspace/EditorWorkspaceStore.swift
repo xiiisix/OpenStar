@@ -30,6 +30,7 @@ public final class EditorWorkspaceStore {
 
     public var graphSession: GraphEditorSession = GraphEditorSession()
     public var gestureEngine: CanvasGestureEngine = CanvasGestureEngine()
+    public var clipboard: StudioClipboard = StudioClipboard()
     public var activeSnapGuides: [SnapGuideLine] = []
 
     public var isBaking: Bool = false
@@ -50,6 +51,9 @@ public final class EditorWorkspaceStore {
     @ObservationIgnored public let playbackEngine: StudioPlaybackEngine
     @ObservationIgnored public let voiceoverRecorder: VoiceoverRecorderEngine
     @ObservationIgnored public let packageManager: ProjectPackageManager
+    @ObservationIgnored public let autosaveManager: AutosaveRecoveryManager
+    @ObservationIgnored public let customAssetImporter: CustomAssetImporter
+    @ObservationIgnored public let clipProcessor: ClipMediaProcessor
     @ObservationIgnored public let maskCoordinator: MaskAndTrackingCoordinator
     @ObservationIgnored public let baker: HybridClipBaker
     @ObservationIgnored public let projectStore: ProjectStore = ProjectStore()
@@ -80,6 +84,9 @@ public final class EditorWorkspaceStore {
         self.playbackEngine = StudioPlaybackEngine(renderStack: renderStack)
         self.voiceoverRecorder = VoiceoverRecorderEngine()
         self.packageManager = ProjectPackageManager()
+        self.autosaveManager = AutosaveRecoveryManager()
+        self.customAssetImporter = CustomAssetImporter(renderStack: renderStack)
+        self.clipProcessor = ClipMediaProcessor(renderStack: renderStack, frameCache: self.videoFrameCache)
         self.maskCoordinator = MaskAndTrackingCoordinator(renderStack: renderStack)
         self.baker = HybridClipBaker(exporter: self.exporter)
         self.activeComposition = MultiLayerComposition(
@@ -130,6 +137,7 @@ public final class EditorWorkspaceStore {
     public func saveProject(to fileURL: URL? = nil) throws -> URL {
         let url = fileURL ?? projectDirectory.appendingPathComponent("project.\(ProjectStore.fileExtension)")
         try projectStore.save(project, to: url)
+        autosaveManager.clearAutosave(in: url.deletingLastPathComponent())
         lastStatusMessage = "Saved \(project.name)"
         return url
     }
@@ -659,5 +667,120 @@ public final class EditorWorkspaceStore {
         let count = try packageManager.pruneUnusedMedia(in: project, projectDirectory: projectDirectory)
         lastStatusMessage = "Pruned \(count) unused media file(s)"
         return count
+    }
+
+    // MARK: - Phase 11: Power Clipboard, Beat Auto-Split, Merge, Audio Separation, Reverse & Custom LUT/Fonts
+
+    @discardableResult
+    public func duplicateSelectedLayer() throws -> Layer {
+        guard let layerID = selectedLayerID,
+              let layer = activeComposition.layers.first(where: { $0.id == layerID }) else {
+            throw OpenStarStudioError.missingActiveLayer
+        }
+        recordUndoPoint()
+        let nextZ = (activeComposition.layers.map(\.zIndex).max() ?? -1) + 1
+        let cloned = StudioClipboard.duplicateLayer(layer, nextZIndex: nextZ)
+        activeComposition.layers.append(cloned)
+        selectedLayerID = cloned.id
+        lastStatusMessage = "Duplicated layer '\(layer.name)'"
+        return cloned
+    }
+
+    public func copySelectedLayerEffects() throws {
+        guard let layerID = selectedLayerID,
+              let layer = activeComposition.layers.first(where: { $0.id == layerID }) else {
+            throw OpenStarStudioError.missingActiveLayer
+        }
+        clipboard.copyEffects(layer.effects)
+        lastStatusMessage = "Copied \(layer.effects.count) effect(s)"
+    }
+
+    @discardableResult
+    public func pasteEffectsOntoSelectedLayer() throws -> Int {
+        guard let layerID = selectedLayerID,
+              let idx = activeComposition.layers.firstIndex(where: { $0.id == layerID }) else {
+            throw OpenStarStudioError.missingActiveLayer
+        }
+        let pasted = clipboard.clonedEffectsForPaste()
+        guard !pasted.isEmpty else { return 0 }
+        recordUndoPoint()
+        activeComposition.layers[idx].effects.append(contentsOf: pasted)
+        lastStatusMessage = "Pasted \(pasted.count) effect(s)"
+        return pasted.count
+    }
+
+    @discardableResult
+    public func autoSplitSelectedClipOnBeats() throws -> [TimelineClip] {
+        guard let clipID = selectedClipID else {
+            throw OpenStarMotionError.invalidClipEdit("No clip selected for beat auto-split.")
+        }
+        recordUndoPoint()
+        let splitClips = try renderStack.timelineEngine.autoSplitOnBeatMarkers(
+            in: &project.timeline,
+            clipID: clipID,
+            frameRate: project.canvas.frameRate
+        )
+        selectedClipID = splitClips.first?.id
+        lastStatusMessage = "Auto-split clip into \(splitClips.count) beat segment(s)"
+        return splitClips
+    }
+
+    @discardableResult
+    public func mergeTimelineClips(ids: [ClipID]) throws -> TimelineClip {
+        recordUndoPoint()
+        let merged = try renderStack.timelineEngine.mergeClips(
+            in: &project.timeline,
+            clipIDs: ids,
+            frameRate: project.canvas.frameRate
+        )
+        selectedClipID = merged.id
+        lastStatusMessage = "Merged \(ids.count) clip(s)"
+        return merged
+    }
+
+    public func importCubeLUT(from url: URL) throws -> ImportedLUTAsset {
+        var working = project
+        let imported = try customAssetImporter.importCubeLUT(
+            from: url,
+            into: &working,
+            projectDirectory: projectDirectory
+        )
+        recordUndoPoint()
+        project = working
+        lastStatusMessage = "Imported 3D LUT '\(imported.title)' (\(imported.dimension)³)"
+        return imported
+    }
+
+    public func extractAudioFromSelectedClip() async throws -> ExtractedClipAudioResult {
+        guard let clipID = selectedClipID else {
+            throw OpenStarMotionError.invalidClipEdit("No clip selected for audio extraction.")
+        }
+        var working = project
+        let result = try await clipProcessor.extractAudioFromClip(
+            clipID: clipID,
+            in: &working,
+            projectDirectory: projectDirectory
+        )
+        recordUndoPoint()
+        project = working
+        cachedWaveforms[result.audioAsset.id] = result.waveform
+        lastStatusMessage = "Extracted audio from clip"
+        return result
+    }
+
+    public func reverseSelectedClipMedia() async throws -> ReversedClipMediaResult {
+        guard let clipID = selectedClipID else {
+            throw OpenStarMotionError.invalidClipEdit("No clip selected to reverse.")
+        }
+        var working = project
+        let result = try await clipProcessor.reverseClipMedia(
+            clipID: clipID,
+            in: &working,
+            projectDirectory: projectDirectory
+        )
+        recordUndoPoint()
+        project = working
+        lastStatusMessage = "Created reversed clip proxy"
+        return result
     }
 }
