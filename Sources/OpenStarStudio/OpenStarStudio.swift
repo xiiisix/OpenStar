@@ -57,6 +57,7 @@ public final class OpenStarRenderStack: @unchecked Sendable {
     public let transitionRenderer: MetalTransitionRenderer
     public let opticalFlowInterpolator: OpticalFlowInterpolator
     public let maskPipeline: MetalMaskPipeline
+    public let rotoscopeSegmenter: AIRotoscopeSegmenter
     public let overlayRenderer: OverlayLayerRenderer
     public let compositor: MetalCompositorEngine
     public let audioMixer: MultiTrackAudioMixerEngine
@@ -70,8 +71,9 @@ public final class OpenStarRenderStack: @unchecked Sendable {
         let cache = try MetalTextureCache(device: context.device)
         let fx = try OpenStarEffectPipeline(deviceContext: context)
         let transitions = try MetalTransitionRenderer(deviceContext: context)
-        let optFlow = try OpticalFlowInterpolator(deviceContext: context)
+        let optFlow = try OpticalFlowInterpolator(deviceContext: context, textureCache: cache)
         let masks = try MetalMaskPipeline(deviceContext: context)
+        let roto = try AIRotoscopeSegmenter(deviceContext: context, textureCache: cache)
         let overlays = OverlayLayerRenderer(deviceContext: context, fontResolver: fontResolver)
         let comp = MetalCompositorEngine(
             context: context,
@@ -86,10 +88,20 @@ public final class OpenStarRenderStack: @unchecked Sendable {
         self.transitionRenderer = transitions
         self.opticalFlowInterpolator = optFlow
         self.maskPipeline = masks
+        self.rotoscopeSegmenter = roto
         self.overlayRenderer = overlays
         self.compositor = comp
         self.audioMixer = MultiTrackAudioMixerEngine()
         self.timelineEngine = TimelineEditEngine()
+    }
+
+    /// Reclaims transient GPU & Vision LRU caches (invoke on iOS memory warnings or project close).
+    public func purgeMemoryCaches() {
+        textureCache.flush()
+        opticalFlowInterpolator.clearCache()
+        rotoscopeSegmenter.clearCache()
+        effectPipeline.temporalHistory.resetAll()
+        effectPipeline.lutCache.clear()
     }
 
     /// Renders a single composition frame at `time` into `targetTexture`, automatically applying

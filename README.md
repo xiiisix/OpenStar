@@ -191,16 +191,19 @@ OpenStar/
 │   │   └── Graphics/
 │   │       ├── Typography3DRenderer.swift   # CoreText/CoreGraphics 3D extrusion, arc paths & 6 per-char animators -> Metal
 │   │       └── NeonPaintRenderer.swift      # Pressure-sensitive neon/calligraphic/dashed strokes & frame scribbles -> Metal
-│   └── OpenStarStudio/                      # [Phase 8 Backend] Render stack, hardware export, hybrid baking, camera & workspace store
-│       ├── OpenStarStudio.swift             # OpenStarRenderStack (unifying Metal/Shaders/Motion/Vision/Audio/FFmpeg)
+│   └── OpenStarStudio/                      # [Phase 8–9 Backend] Render stack, hardware/timeline export, frame cache, baking, camera & store
+│       ├── OpenStarStudio.swift             # OpenStarRenderStack (Metal/Shaders/Motion/Vision/Audio/FFmpeg + memory purge)
 │       ├── Export/
-│       │   └── OpenStarVideoExporter.swift  # Hardware AVAssetWriter (H.264/HEVC/ProRes 4444) + FFmpeg audio mux & GIF export
+│       │   ├── OpenStarVideoExporter.swift  # Hardware AVAssetWriter (H.264/HEVC/ProRes 4444) + FFmpeg audio mux & GIF export
+│       │   └── TimelineCompositionExporter.swift # Full multi-clip Timeline GPU renderer (transitions, inline FX, velocity & audio mix)
+│       ├── Playback/
+│       │   └── VideoFrameSourceCache.swift  # Thread-safe LRU AVAssetImageGenerator/CGImageSource -> Metal .private texture cache
 │       ├── Baking/
 │       │   └── HybridClipBaker.swift        # Bake/Unbake Multi-Layer/Effects, Hot-Swap DAG invalidation & universal FFmpeg import
 │       ├── Capture/
 │       │   └── LiveCameraCaptureEngine.swift# Multi-lens AVCaptureSession, live Metal FX preview, stop-motion & OSQR1 scanner
 │       └── Workspace/
-│           └── EditorWorkspaceStore.swift   # @MainActor @Observable central store (40-deep Undo/Redo, gestures, FX, QR, export)
+│           └── EditorWorkspaceStore.swift   # @MainActor @Observable store (40-deep Undo/Redo, Hot-Swap, Re-Bake, QR, timeline export)
 └── Tests/
     ├── OpenStarCoreTests/
     ├── OpenStarQRTests/
@@ -224,7 +227,8 @@ OpenStar/
 - [x] **Phase 5:** Cubic-Bezier Keyframe Graph Engine & Velocity Optical-Flow Time-Remapper
 - [x] **Phase 6:** Vision AI Rotoscoping, Bezier Pen Masking, Track Mattes & Planar Object Tracker
 - [x] **Phase 7:** `vDSP` Audio Waveform, Beat Detection, Audio Effects Mixer, 4-Band FFT Beat Linker, 3D Text Animator & Neon Paint
-- [x] **Phase 8 (Backend Engines):** Unified `OpenStarRenderStack`, Hardware `AVAssetWriter` + FFmpeg Audio/GIF Export, Hybrid Clip-Baking/Hot-Swap, Live FX/Stop-Motion Camera & `@Observable` `EditorWorkspaceStore` *(awaiting final UI layer)*
+- [x] **Phase 8 (Backend Engines):** Unified `OpenStarRenderStack`, Hardware `AVAssetWriter` + FFmpeg Audio/GIF Export, Hybrid Clip-Baking/Hot-Swap, Live FX/Stop-Motion Camera & `@Observable` `EditorWorkspaceStore`
+- [x] **Phase 9 (Timeline Mastering, Playback Cache & Hardening):** Full Multi-Clip `TimelineCompositionExporter` (transitions + inline FX + multi-track audio mixdown), `VideoFrameSourceCache` LRU GPU decoder, one-tap `reBakeStaleClips()`, memory-warning cache purging & 1024×1024 `AppIcon` asset catalog *(awaiting final UI layer)*
 
 ---
 

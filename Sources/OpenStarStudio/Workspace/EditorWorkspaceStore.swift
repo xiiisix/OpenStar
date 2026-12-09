@@ -45,6 +45,8 @@ public final class EditorWorkspaceStore {
 
     @ObservationIgnored public let renderStack: OpenStarRenderStack
     @ObservationIgnored public let exporter: OpenStarVideoExporter
+    @ObservationIgnored public let timelineExporter: TimelineCompositionExporter
+    @ObservationIgnored public let videoFrameCache: VideoFrameSourceCache
     @ObservationIgnored public let baker: HybridClipBaker
     @ObservationIgnored public let projectStore: ProjectStore = ProjectStore()
 
@@ -69,6 +71,8 @@ public final class EditorWorkspaceStore {
             .appendingPathComponent("OpenStarProject_\(project.id.rawValue.uuidString)", isDirectory: true)
         self.renderStack = renderStack
         self.exporter = OpenStarVideoExporter(renderStack: renderStack)
+        self.timelineExporter = TimelineCompositionExporter(renderStack: renderStack)
+        self.videoFrameCache = VideoFrameSourceCache(deviceContext: renderStack.deviceContext)
         self.baker = HybridClipBaker(exporter: self.exporter)
         self.activeComposition = MultiLayerComposition(
             name: "Multi-Layer 1",
@@ -398,5 +402,148 @@ public final class EditorWorkspaceStore {
         exportProgress = 1.0
         lastStatusMessage = "Exported \(report.frameCount) frames"
         return report
+    }
+
+    /// Exports the full multi-clip `project.timeline` with transitions, velocity curves,
+    /// inline clip effects, and multi-track audio mixdown.
+    public func exportTimeline(
+        to outputURL: URL,
+        settings: ExportSettings? = nil,
+        clipFrameProvider: TimelineClipFrameProvider? = nil,
+        audioAssetsByID: [AssetID: StereoAudioBuffer] = [:]
+    ) async throws -> ExportOutputReport {
+        isExporting = true
+        exportProgress = 0.0
+        defer { isExporting = false }
+
+        let snapshotProject = project
+        let snapshotDirectory = projectDirectory
+        let frameCache = videoFrameCache
+        let resolvedProvider: TimelineClipFrameProvider = clipFrameProvider ?? { clip, sourceTime in
+            let assetID = clip.bakedAssetID ?? clip.sourceAssetID
+            return try frameCache.texture(
+                for: assetID,
+                in: snapshotProject,
+                projectDirectory: snapshotDirectory,
+                at: sourceTime,
+                frameRate: snapshotProject.canvas.frameRate
+            )
+        }
+
+        let report = try await timelineExporter.exportTimeline(
+            project.timeline,
+            canvas: project.canvas,
+            settings: settings ?? project.exportSettings,
+            to: outputURL,
+            clipFrameProvider: resolvedProvider,
+            audioAssetsByID: audioAssetsByID,
+            progress: { [weak self] p in
+                Task { @MainActor in
+                    self?.exportProgress = p
+                }
+            }
+        )
+        exportProgress = 1.0
+        lastStatusMessage = "Exported timeline (\(report.frameCount) frames)"
+        return report
+    }
+
+    /// Performs Video Star's **Replace Content ("Hot-Swap")** on the selected timeline clip,
+    /// recording an Undo checkpoint and marking affected downstream recipes `.stale`.
+    @discardableResult
+    public func replaceSelectedClipContent(
+        oldAssetID: AssetID,
+        newAssetID: AssetID
+    ) throws -> [RecipeID] {
+        guard let clipID = selectedClipID else {
+            throw OpenStarMotionError.invalidClipEdit("No clip is selected for Replace Content.")
+        }
+        var working = project
+        let invalidated = try baker.hotSwapContent(
+            in: &working,
+            clipID: clipID,
+            oldAssetID: oldAssetID,
+            newAssetID: newAssetID
+        )
+        recordUndoPoint()
+        project = working
+        lastStatusMessage = "Replaced content (\(invalidated.count) recipe(s) marked stale)"
+        return invalidated
+    }
+
+    /// One-tap re-bake of every `.stale` baked clip on `project.timeline` back to `.fresh`.
+    @discardableResult
+    public func reBakeStaleClips(
+        bakeSettings: ExportSettings = ExportSettings(resolutionPreset: .custom, frameRate: .fps30, codec: .h264, bitrateMbps: 16.0, includeAudio: false)
+    ) async throws -> [ClipBakeResult] {
+        let staleClips = project.timeline.clips.filter { $0.bakeState == .stale && $0.recipeID != nil }
+        guard !staleClips.isEmpty else { return [] }
+
+        isBaking = true
+        bakeProgress = 0.0
+        defer { isBaking = false }
+
+        var working = project
+        var results: [ClipBakeResult] = []
+        for (idx, clip) in staleClips.enumerated() {
+            guard let recipeID = clip.recipeID,
+                  let unbaked = try? baker.unbakeMultiLayer(clipID: clip.id, in: working) else {
+                continue
+            }
+            let relativePath = "Baked/\(recipeID.rawValue.uuidString)_rebake_\(UUID().uuidString.prefix(8)).mov"
+            let outURL = projectDirectory.appendingPathComponent(relativePath)
+            let report = try await exporter.exportComposition(
+                unbaked.composition,
+                canvas: working.canvas,
+                settings: bakeSettings,
+                to: outURL
+            )
+            let digest = try HybridClipBaker.computeRecipeDigest(unbaked.composition)
+            let bakedAsset = MediaAsset(
+                kind: .bakedClip,
+                relativePath: relativePath,
+                originalFilename: outURL.lastPathComponent,
+                pixelSize: report.pixelSize,
+                duration: unbaked.composition.duration,
+                frameRate: report.frameRate,
+                hasAlpha: report.codec.supportsAlphaChannel,
+                sha256Hex: digest
+            )
+            working.registerAsset(bakedAsset)
+            if var recipe = working.recipes[recipeID] {
+                recipe.bakedAssetID = bakedAsset.id
+                recipe.bakeState = .fresh
+                recipe.sourceDigest = digest
+                recipe.updatedAt = Date()
+                working.registerRecipe(recipe)
+            }
+            if let clipIdx = working.timeline.clips.firstIndex(where: { $0.id == clip.id }) {
+                working.timeline.clips[clipIdx].bakedAssetID = bakedAsset.id
+                working.timeline.clips[clipIdx].bakeState = .fresh
+                if let freshRecipe = working.recipes[recipeID] {
+                    results.append(ClipBakeResult(
+                        clip: working.timeline.clips[clipIdx],
+                        recipe: freshRecipe,
+                        bakedAsset: bakedAsset,
+                        exportReport: report
+                    ))
+                }
+            }
+            bakeProgress = Double(idx + 1) / Double(staleClips.count)
+        }
+
+        if !results.isEmpty {
+            recordUndoPoint()
+            project = working
+            lastStatusMessage = "Re-baked \(results.count) stale clip(s)"
+        }
+        return results
+    }
+
+    /// Reclaims all GPU, Vision, and decoded video frame caches on memory pressure.
+    public func purgeMemoryCaches() {
+        renderStack.purgeMemoryCaches()
+        videoFrameCache.purgeCache()
+        lastStatusMessage = "Cleared GPU & frame caches"
     }
 }

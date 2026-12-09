@@ -132,6 +132,13 @@ public final class OpenStarVideoExporter: @unchecked Sendable {
             try fileManager.removeItem(at: outputURL)
         }
 
+        var didCompleteExport = false
+        defer {
+            if !didCompleteExport && needsAudioMux {
+                try? fileManager.removeItem(at: videoOnlyURL)
+            }
+        }
+
         let fileType: AVFileType = outputURL.pathExtension.lowercased() == "mp4" && !settings.codec.supportsAlphaChannel
             ? .mp4
             : .mov
@@ -251,6 +258,8 @@ public final class OpenStarVideoExporter: @unchecked Sendable {
             try await FFmpegEngine.runChecked(muxArgs)
             progress?(1.0)
         }
+
+        didCompleteExport = true
 
         let attrs = try fileManager.attributesOfItem(atPath: outputURL.path)
         let sizeBytes = (attrs[.size] as? NSNumber)?.int64Value ?? 0
