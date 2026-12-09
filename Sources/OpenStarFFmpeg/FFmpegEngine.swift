@@ -1,5 +1,6 @@
+import Darwin
 import Foundation
-@preconcurrency import ffmpegkit
+import COpenStarFFmpegBridge
 
 /// Result of a single FFmpeg / FFprobe invocation.
 public struct FFmpegExecutionResult: Sendable, Equatable {
@@ -16,19 +17,22 @@ public struct FFmpegExecutionResult: Sendable, Equatable {
     }
 }
 
-/// Swift 6 concurrency-safe facade over the bundled FFmpeg 6 (FFmpegKit) runtime.
-///
-/// FFmpeg's CLI entry points use process-global state, so FFmpegKit serializes executions internally;
-/// this facade runs each invocation off the cooperative thread pool and returns Sendable values.
+/// Swift 6 concurrency-safe facade over the bundled FFmpeg 9.0.3 (LGPL-3.0) XCFramework runtime.
 public enum FFmpegEngine {
-    /// `true` when the native FFmpeg frameworks are loaded and `ffmpeg_execute` / `ffprobe_execute` resolve.
+    /// `true` when the native FFmpeg framework is linked and reports a valid version string.
     public static var isLinked: Bool {
-        FFmpegKitConfig.isNativeFFmpegLinked()
+        let ver = ffmpegVersion
+        return !ver.isEmpty && ver != "unknown"
     }
 
-    /// FFmpeg library version string (e.g. `"6.0"`), or `"unknown"` when not linked.
+    /// Bundled FFmpeg library version string (e.g. `"9.0.3"`), or `"unknown"` if unavailable.
     public static var ffmpegVersion: String {
-        FFmpegKitConfig.getFFmpegVersion()
+        guard let ptr = os_ffmpeg_copy_version() else {
+            return "unknown"
+        }
+        defer { os_ffmpeg_free_string(ptr) }
+        let version = String(cString: ptr)
+        return version.isEmpty ? "unknown" : version
     }
 
     /// Runs `ffmpeg` with the given arguments (program name excluded).
@@ -36,8 +40,8 @@ public enum FFmpegEngine {
         guard isLinked else { throw FFmpegError.notLinked }
         return await withCheckedContinuation { continuation in
             DispatchQueue.global(qos: .userInitiated).async {
-                let session = FFmpegKit.executeWithArguments(arguments)
-                continuation.resume(returning: makeResult(session))
+                let result = executeSync(isProbe: false, arguments: arguments)
+                continuation.resume(returning: result)
             }
         }
     }
@@ -57,8 +61,8 @@ public enum FFmpegEngine {
         guard isLinked else { throw FFmpegError.notLinked }
         return await withCheckedContinuation { continuation in
             DispatchQueue.global(qos: .userInitiated).async {
-                let session = FFprobeKit.executeWithArguments(arguments)
-                continuation.resume(returning: makeResult(session))
+                let result = executeSync(isProbe: true, arguments: arguments)
+                continuation.resume(returning: result)
             }
         }
     }
@@ -79,11 +83,34 @@ public enum FFmpegEngine {
         return try MediaProbeInfo.parse(ffprobeJSON: result.output)
     }
 
-    private static func makeResult(_ session: AbstractSession) -> FFmpegExecutionResult {
-        FFmpegExecutionResult(
-            returnCode: session.getReturnCode()?.getValue() ?? -1,
-            output: session.getOutput(),
-            durationMilliseconds: session.getDuration()
+    private static func executeSync(isProbe: Bool, arguments: [String]) -> FFmpegExecutionResult {
+        let cStrings = arguments.map { strdup($0) }
+        defer { cStrings.forEach { free($0) } }
+
+        let pointers: [UnsafePointer<CChar>?] = cStrings.map { ptr in
+            ptr.map { UnsafePointer($0) }
+        }
+
+        let raw: OpenStarFFmpegRawResult = pointers.withUnsafeBufferPointer { buffer in
+            if isProbe {
+                return os_ffprobe_execute_argv(Int32(buffer.count), buffer.baseAddress)
+            } else {
+                return os_ffmpeg_execute_argv(Int32(buffer.count), buffer.baseAddress)
+            }
+        }
+
+        let outputString: String
+        if let outPtr = raw.output {
+            outputString = String(cString: outPtr)
+            os_ffmpeg_free_string(outPtr)
+        } else {
+            outputString = ""
+        }
+
+        return FFmpegExecutionResult(
+            returnCode: raw.return_code,
+            output: outputString,
+            durationMilliseconds: raw.duration_ms
         )
     }
 }

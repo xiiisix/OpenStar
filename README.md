@@ -2,7 +2,7 @@
 
 **OpenStar** is a 100% open-source (MIT License), native iOS video editing and music video creation application written in **Swift 6**, **AVFoundation**, **Metal**, **CoreImage**, **Vision**, **Accelerate/vDSP**, **CoreMotion**, and **SwiftUI/UIKit** — with zero third-party closed-source SDKs.
 
-> **FFmpeg:** The `OpenStarFFmpeg` module bundles open-source **FFmpeg 6.0** (LGPL-3.0) via [`jaywcjlove/ffmpeg-kit`](https://github.com/jaywcjlove/ffmpeg-kit) `v1.7.0` (prebuilt dynamic XCFrameworks) for universal import (MKV/WebM/AVI/FLV/...), `ffprobe` media inspection, audio extraction, reverse, remux, and GIF export. FFmpeg is dynamically linked, so the LGPL relinking requirements are met; see the upstream license files bundled inside each framework.
+> **FFmpeg:** The `OpenStarFFmpeg` module bundles open-source **FFmpeg 9.0.3** (LGPL-3.0) via [`akashskypatel/ffmpeg-kit-builders`](https://github.com/akashskypatel/ffmpeg-kit-builders) `v0.11.3-ios` (`bundle-base-ios-universal-small-lgpl.xcframework`) for universal import (MKV/WebM/AVI/FLV/...), `ffprobe` media inspection, audio extraction, reverse, remux, and GIF export. FFmpeg is dynamically linked as `ffmpegkit.framework` under LGPL-3.0 (no GPL codecs).
 
 ---
 

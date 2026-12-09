@@ -42,11 +42,12 @@ let package = Package(
         // .library(name: "OpenStarAudio", targets: ["OpenStarAudio"]),       // Phase 7: Multi-track audio mixer, DSP FX, vDSP waveform & FFT Beat Linker
         // .library(name: "OpenStarUI", targets: ["OpenStarUI"])              // Phase 8: SwiftUI ProMotion Editor Workspace, Camera Recorder & AVAssetWriter exporter
     ],
-    dependencies: [
-        // FFmpeg 6.0 (LGPL-3.0) prebuilt XCFrameworks + Swift API (ios-arm64 + ios-arm64_x86_64-simulator)
-        .package(url: "https://github.com/jaywcjlove/ffmpeg-kit.git", exact: "1.7.0")
-    ],
     targets: [
+        .binaryTarget(
+            name: "FFmpegKitBinary",
+            url: "https://github.com/akashskypatel/ffmpeg-kit-builders/releases/download/v0.11.3-ios/bundle-base-ios-universal-small-lgpl.xcframework.zip",
+            checksum: "e96cc1ea0af54360475cd2927b1c19cc11fb411b6dd3f1667fcd52989ae0847f"
+        ),
         .target(
             name: "OpenStarCore",
             dependencies: [],
@@ -108,24 +109,25 @@ let package = Package(
             ]
         ),
         .target(
-            name: "OpenStarFFmpeg",
-            dependencies: [
-                .product(name: "ffmpegkit", package: "ffmpeg-kit")
-            ],
-            swiftSettings: [
-                .swiftLanguageMode(.v6),
-                .enableUpcomingFeature("ExistentialAny")
-            ],
+            name: "COpenStarFFmpegBridge",
+            dependencies: ["FFmpegKitBinary"],
+            publicHeadersPath: "include",
             linkerSettings: [
                 .linkedFramework("AudioToolbox"),
                 .linkedFramework("AVFoundation"),
                 .linkedFramework("CoreMedia"),
                 .linkedFramework("CoreVideo"),
                 .linkedFramework("VideoToolbox"),
-                .linkedLibrary("z"),
-                .linkedLibrary("bz2"),
-                .linkedLibrary("iconv"),
-                .linkedLibrary("c++")
+                .linkedLibrary("c++"),
+                .linkedLibrary("resolv")
+            ]
+        ),
+        .target(
+            name: "OpenStarFFmpeg",
+            dependencies: ["COpenStarFFmpegBridge", "FFmpegKitBinary"],
+            swiftSettings: [
+                .swiftLanguageMode(.v6),
+                .enableUpcomingFeature("ExistentialAny")
             ]
         ),
         .testTarget(
