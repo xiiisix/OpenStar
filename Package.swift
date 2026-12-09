@@ -41,9 +41,11 @@ let package = Package(
         .library(
             name: "OpenStarAudio",
             targets: ["OpenStarAudio"]
+        ),
+        .library(
+            name: "OpenStarStudio",
+            targets: ["OpenStarStudio"]
         )
-        // Future Phase 8 library products:
-        // .library(name: "OpenStarUI", targets: ["OpenStarUI"])              // Phase 8: SwiftUI ProMotion Editor Workspace, Camera Recorder & AVAssetWriter exporter
     ],
     targets: [
         .binaryTarget(
@@ -139,6 +141,40 @@ let package = Package(
             swiftSettings: [
                 .swiftLanguageMode(.v6),
                 .enableUpcomingFeature("ExistentialAny")
+            ]
+        ),
+        .target(
+            name: "OpenStarStudio",
+            dependencies: [
+                "OpenStarCore",
+                "OpenStarQR",
+                "OpenStarMetal",
+                "OpenStarShaders",
+                "OpenStarMotion",
+                "OpenStarVision",
+                "OpenStarAudio",
+                "OpenStarFFmpeg"
+            ],
+            swiftSettings: [
+                .swiftLanguageMode(.v6),
+                .enableUpcomingFeature("ExistentialAny")
+            ]
+        ),
+        .testTarget(
+            name: "OpenStarStudioTests",
+            dependencies: [
+                "OpenStarStudio",
+                "OpenStarAudio",
+                "OpenStarFFmpeg",
+                "OpenStarVision",
+                "OpenStarMotion",
+                "OpenStarShaders",
+                "OpenStarMetal",
+                "OpenStarQR",
+                "OpenStarCore"
+            ],
+            swiftSettings: [
+                .swiftLanguageMode(.v6)
             ]
         ),
         .testTarget(

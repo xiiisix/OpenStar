@@ -118,6 +118,8 @@ targets:
         product: OpenStarFFmpeg
       - package: OpenStarPackage
         product: OpenStarAudio
+      - package: OpenStarPackage
+        product: OpenStarStudio
       # Required Apple iOS Frameworks
       - sdk: AVFoundation.framework
       - sdk: Metal.framework

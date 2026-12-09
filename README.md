@@ -180,33 +180,37 @@ OpenStar/
 │   │   └── Shaders/
 │   │       ├── OpenStarVisionTypes.h        # Shared uniform structs for Phase 6 mask & matte kernels
 │   │       └── VisionMaskAndMatteShaders.metal# 8 SDF shapes, choke/feather/neon outline, Boolean combine & Track Mattes
-│   ├── OpenStarAudio/                       # [Phase 7] vDSP waveform, audio FX, FFT linker, text/paint
-│   └── OpenStarUI/                          # [Phase 8] SwiftUI workspace, camera recorder, ProRes export
+│   ├── OpenStarAudio/                       # [Phase 7] vDSP waveform/beat detection, 4-band FFT, mixer DSP, 3D Text & Neon Paint
+│   │   ├── OpenStarAudio.swift              # OverlayLayerRenderer (OverlayLayerRenderHook) & OpenStarAudioError
+│   │   ├── Waveform/
+│   │   │   └── AudioWaveformAnalyzer.swift  # Accelerate/vDSP RMS/peak waveform bins & spectral-flux BPM beat detection
+│   │   ├── FFT/
+│   │   │   └── FFTAudioReactiveEngine.swift # 4-band FFT spectrum & attack/release envelope modulator
+│   │   ├── Mixer/
+│   │   │   └── MultiTrackAudioMixerEngine.swift # Multi-track stereo mixer, 7 AudioEffectKind DSPs, limiter & atomic WAV export
+│   │   └── Graphics/
+│   │       ├── Typography3DRenderer.swift   # CoreText/CoreGraphics 3D extrusion, arc paths & 6 per-char animators -> Metal
+│   │       └── NeonPaintRenderer.swift      # Pressure-sensitive neon/calligraphic/dashed strokes & frame scribbles -> Metal
+│   └── OpenStarStudio/                      # [Phase 8 Backend] Render stack, hardware export, hybrid baking, camera & workspace store
+│       ├── OpenStarStudio.swift             # OpenStarRenderStack (unifying Metal/Shaders/Motion/Vision/Audio/FFmpeg)
+│       ├── Export/
+│       │   └── OpenStarVideoExporter.swift  # Hardware AVAssetWriter (H.264/HEVC/ProRes 4444) + FFmpeg audio mux & GIF export
+│       ├── Baking/
+│       │   └── HybridClipBaker.swift        # Bake/Unbake Multi-Layer/Effects, Hot-Swap DAG invalidation & universal FFmpeg import
+│       ├── Capture/
+│       │   └── LiveCameraCaptureEngine.swift# Multi-lens AVCaptureSession, live Metal FX preview, stop-motion & OSQR1 scanner
+│       └── Workspace/
+│           └── EditorWorkspaceStore.swift   # @MainActor @Observable central store (40-deep Undo/Redo, gestures, FX, QR, export)
 └── Tests/
     ├── OpenStarCoreTests/
-    │   ├── ProjectSerializationTests.swift
-    │   ├── RecipeDAGTests.swift
-    │   ├── EffectCatalogAndGraphTests.swift
-    │   └── MegaEffectLibraryTests.swift
     ├── OpenStarQRTests/
-    │   ├── LZFSECodecTests.swift
-    │   └── QRCodeRoundTripTests.swift
     ├── OpenStarMetalTests/
-    │   ├── TransformMath3DTests.swift
-    │   ├── CanvasGestureEngineTests.swift
-    │   └── MetalCompositorPipelineTests.swift
     ├── OpenStarShadersTests/
-    │   ├── ShaderMathAndUniformTests.swift
-    │   ├── ShaderPipelinePart1Tests.swift
-    │   └── ShaderPipelinePart2Tests.swift
     ├── OpenStarMotionTests/
-    │   ├── CubicBezierAndGraphSessionTests.swift
-    │   ├── VelocityAndTimelineEditTests.swift
-    │   └── OpticalFlowAndTransitionsTests.swift
-    └── OpenStarVisionTests/
-        ├── BezierPenAndTrackingTests.swift
-        ├── VisionMaskUniformsAndPipelineTests.swift
-        └── CompositorMaskIntegrationTests.swift
+    ├── OpenStarVisionTests/
+    ├── OpenStarFFmpegTests/
+    ├── OpenStarAudioTests/
+    └── OpenStarStudioTests/
 ```
 
 ---
@@ -216,11 +220,11 @@ OpenStar/
 - [x] **Phase 1:** Repository Architecture, `.openstar` Hybrid Data Models & QR Code Engine
 - [x] **Phase 2:** Zero-Copy Metal Compositor, 2.5D/3D Transforms, Gestures & Blend Modes
 - [x] **Phase 3:** Shader Library Part 1 (Effects #1–#19)
-- [x] **Phase 4:** Shader Library Part 2 & 3 (50 Atomic Metal Shaders, `.cube` 3D LUT Parser & 2,750+ `MegaEffectLibrary` Presets)
+- [x] **Phase 4:** Shader Library Part 2 & 3 (50 Atomic Metal Shaders, `.cube` 3D LUT Parser & 2,738 `MegaEffectLibrary` Presets)
 - [x] **Phase 5:** Cubic-Bezier Keyframe Graph Engine & Velocity Optical-Flow Time-Remapper
 - [x] **Phase 6:** Vision AI Rotoscoping, Bezier Pen Masking, Track Mattes & Planar Object Tracker
-- [ ] **Phase 7:** `vDSP` Audio Waveform, Audio Effects, FFT Beat Linker, Text Animator & Neon Paint
-- [ ] **Phase 8:** Complete SwiftUI Editor Workspace, Speed-Synced Camera Recorder & 4K/ProRes Export
+- [x] **Phase 7:** `vDSP` Audio Waveform, Beat Detection, Audio Effects Mixer, 4-Band FFT Beat Linker, 3D Text Animator & Neon Paint
+- [x] **Phase 8 (Backend Engines):** Unified `OpenStarRenderStack`, Hardware `AVAssetWriter` + FFmpeg Audio/GIF Export, Hybrid Clip-Baking/Hot-Swap, Live FX/Stop-Motion Camera & `@Observable` `EditorWorkspaceStore` *(awaiting final UI layer)*
 
 ---
 

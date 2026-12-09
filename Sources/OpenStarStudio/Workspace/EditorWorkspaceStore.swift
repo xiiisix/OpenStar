@@ -1,0 +1,402 @@
+import Foundation
+import Observation
+import OpenStarAudio
+import OpenStarCore
+import OpenStarFFmpeg
+import OpenStarMetal
+import OpenStarMotion
+import OpenStarQR
+import OpenStarShaders
+import OpenStarVision
+
+/// UI-agnostic, `@MainActor @Observable` central workspace controller powering all OpenStar
+/// editing workflows (Projects, Timeline, Multi-Layer, 2,738 FX Library, Bezier Graph Editor,
+/// AI Rotoscope / Pen Mask, 3D Text / Neon Paint, Audio FFT, OSQR1 QR Cards, Hybrid Baking,
+/// and Export). Any SwiftUI view hierarchy binds directly to this store.
+@MainActor
+@Observable
+public final class EditorWorkspaceStore {
+    public static let maxUndoDepth: Int = 40
+
+    // MARK: - Observable State
+
+    public var project: OpenStarProject
+    public var projectDirectory: URL
+    public var activeComposition: MultiLayerComposition
+    public var selectedClipID: ClipID?
+    public var selectedLayerID: LayerID?
+    public var playheadTime: MediaTime = .zero
+    public var isPlaying: Bool = false
+
+    public var graphSession: GraphEditorSession = GraphEditorSession()
+    public var gestureEngine: CanvasGestureEngine = CanvasGestureEngine()
+    public var activeSnapGuides: [SnapGuideLine] = []
+
+    public var isBaking: Bool = false
+    public var bakeProgress: Double = 0.0
+    public var isExporting: Bool = false
+    public var exportProgress: Double = 0.0
+    public var lastStatusMessage: String?
+
+    public private(set) var cachedWaveforms: [AssetID: WaveformSummary] = [:]
+    public private(set) var masterFFTTrack: FFTAnalysisTrack?
+
+    // MARK: - Non-Observed Services & History
+
+    @ObservationIgnored public let renderStack: OpenStarRenderStack
+    @ObservationIgnored public let exporter: OpenStarVideoExporter
+    @ObservationIgnored public let baker: HybridClipBaker
+    @ObservationIgnored public let projectStore: ProjectStore = ProjectStore()
+
+    @ObservationIgnored private var undoStack: [WorkspaceSnapshot] = []
+    @ObservationIgnored private var redoStack: [WorkspaceSnapshot] = []
+
+    private struct WorkspaceSnapshot: Sendable {
+        let project: OpenStarProject
+        let composition: MultiLayerComposition
+    }
+
+    public var canUndo: Bool { !undoStack.isEmpty }
+    public var canRedo: Bool { !redoStack.isEmpty }
+
+    public init(
+        project: OpenStarProject = OpenStarProject(name: "Untitled OpenStar"),
+        projectDirectory: URL? = nil,
+        renderStack: OpenStarRenderStack
+    ) {
+        self.project = project
+        self.projectDirectory = projectDirectory ?? FileManager.default.temporaryDirectory
+            .appendingPathComponent("OpenStarProject_\(project.id.rawValue.uuidString)", isDirectory: true)
+        self.renderStack = renderStack
+        self.exporter = OpenStarVideoExporter(renderStack: renderStack)
+        self.baker = HybridClipBaker(exporter: self.exporter)
+        self.activeComposition = MultiLayerComposition(
+            name: "Multi-Layer 1",
+            duration: MediaTime(seconds: 4.0),
+            layers: [
+                Layer(
+                    name: "Background",
+                    zIndex: 0,
+                    kind: .generator(.gradient(GradientSpec()))
+                )
+            ]
+        )
+        self.selectedLayerID = self.activeComposition.layers.first?.id
+        self.selectedClipID = project.timeline.clips.first?.id
+    }
+
+    // MARK: - Undo / Redo & Persistence
+
+    private func recordUndoPoint() {
+        undoStack.append(WorkspaceSnapshot(project: project, composition: activeComposition))
+        if undoStack.count > Self.maxUndoDepth {
+            undoStack.removeFirst(undoStack.count - Self.maxUndoDepth)
+        }
+        redoStack.removeAll()
+    }
+
+    @discardableResult
+    public func undo() -> Bool {
+        guard let previous = undoStack.popLast() else { return false }
+        redoStack.append(WorkspaceSnapshot(project: project, composition: activeComposition))
+        project = previous.project
+        activeComposition = previous.composition
+        lastStatusMessage = "Undid edit"
+        return true
+    }
+
+    @discardableResult
+    public func redo() -> Bool {
+        guard let next = redoStack.popLast() else { return false }
+        undoStack.append(WorkspaceSnapshot(project: project, composition: activeComposition))
+        project = next.project
+        activeComposition = next.composition
+        lastStatusMessage = "Redid edit"
+        return true
+    }
+
+    public func saveProject(to fileURL: URL? = nil) throws -> URL {
+        let url = fileURL ?? projectDirectory.appendingPathComponent("project.\(ProjectStore.fileExtension)")
+        try projectStore.save(project, to: url)
+        lastStatusMessage = "Saved \(project.name)"
+        return url
+    }
+
+    public func loadProject(from fileURL: URL) throws {
+        recordUndoPoint()
+        project = try projectStore.load(from: fileURL)
+        projectDirectory = fileURL.deletingLastPathComponent()
+        selectedClipID = project.timeline.clips.first?.id
+        lastStatusMessage = "Loaded \(project.name)"
+    }
+
+    // MARK: - Transport & Timeline Operations
+
+    public func stepFrame(delta: Int64) {
+        let next = playheadTime.stepping(frames: delta, at: project.canvas.frameRate)
+        playheadTime = next < .zero ? .zero : next
+    }
+
+    public func tapBeatMarker(label: String? = nil) {
+        recordUndoPoint()
+        let count = project.timeline.beatMarkers.count + 1
+        let marker = BeatMarker(
+            time: playheadTime,
+            label: label ?? "\(count)",
+            source: .manualTap,
+            strength: 1.0
+        )
+        project.timeline.beatMarkers.append(marker)
+        project.timeline.beatMarkers.sort { $0.time < $1.time }
+        lastStatusMessage = "Added beat marker at \(String(format: "%.2fs", playheadTime.seconds))"
+    }
+
+    public func autoDetectBeats(from samples: [Float], sampleRate: Double) throws -> BeatDetectionResult {
+        recordUndoPoint()
+        let detection = try AudioWaveformAnalyzer.detectBeatMarkers(samples: samples, sampleRate: sampleRate)
+        project.timeline.beatMarkers = detection.markers
+        masterFFTTrack = try FFTAudioReactiveEngine.analyzeTrack(samples: samples, sampleRate: sampleRate)
+        lastStatusMessage = "Detected \(detection.markers.count) beats"
+        return detection
+    }
+
+    @discardableResult
+    public func splitSelectedClipAtPlayhead() throws -> (left: TimelineClip, right: TimelineClip) {
+        guard let clipID = selectedClipID else {
+            throw OpenStarMotionError.invalidClipEdit("No clip is selected to split.")
+        }
+        recordUndoPoint()
+        let split = try renderStack.timelineEngine.splitClip(
+            in: &project.timeline,
+            clipID: clipID,
+            at: playheadTime,
+            frameRate: project.canvas.frameRate
+        )
+        selectedClipID = split.right.id
+        lastStatusMessage = "Split clip at \(String(format: "%.2fs", playheadTime.seconds))"
+        return split
+    }
+
+    // MARK: - Multi-Layer & Direct Canvas Gestures
+
+    @discardableResult
+    public func addLayer(name: String, kind: LayerKind, blendMode: BlendMode = .normal) -> Layer {
+        recordUndoPoint()
+        let nextZ = (activeComposition.layers.map(\.zIndex).max() ?? -1) + 1
+        let layer = Layer(
+            name: name,
+            zIndex: nextZ,
+            kind: kind,
+            timeRange: MediaTimeRange(start: .zero, duration: activeComposition.duration),
+            blendMode: blendMode
+        )
+        activeComposition.layers.append(layer)
+        selectedLayerID = layer.id
+        lastStatusMessage = "Added layer '\(name)'"
+        return layer
+    }
+
+    public func setBlendMode(_ mode: BlendMode, for layerID: LayerID) {
+        guard let idx = activeComposition.layers.firstIndex(where: { $0.id == layerID }) else { return }
+        recordUndoPoint()
+        activeComposition.layers[idx].blendMode = mode
+    }
+
+    public func toggleLayerVisibility(_ layerID: LayerID) {
+        guard let idx = activeComposition.layers.firstIndex(where: { $0.id == layerID }) else { return }
+        recordUndoPoint()
+        activeComposition.layers[idx].isVisible.toggle()
+    }
+
+    public func applyCanvasGesture(
+        translationNormalized: Vector2D,
+        scaleFactor: Double = 1.0,
+        rotationDeltaDegrees: Double = 0.0
+    ) -> CanvasGestureUpdate? {
+        guard let layerID = selectedLayerID,
+              let idx = activeComposition.layers.firstIndex(where: { $0.id == layerID }) else {
+            return nil
+        }
+        let update = gestureEngine.updateSimultaneousGesture(
+            translationNormalized: translationNormalized,
+            scaleFactor: scaleFactor,
+            rotationDeltaDegrees: rotationDeltaDegrees
+        )
+        activeSnapGuides = update.activeGuides
+        activeComposition.layers[idx].transform.positionX = AnimatableProperty(baseValue: update.transform.positionX)
+        activeComposition.layers[idx].transform.positionY = AnimatableProperty(baseValue: update.transform.positionY)
+        activeComposition.layers[idx].transform.scaleX = AnimatableProperty(baseValue: update.transform.scaleX)
+        activeComposition.layers[idx].transform.scaleY = AnimatableProperty(baseValue: update.transform.scaleY)
+        activeComposition.layers[idx].transform.rotationZ = AnimatableProperty(baseValue: update.transform.rotationZDegrees)
+        return update
+    }
+
+    // MARK: - 2,738 Named Effects Browser
+
+    public func searchEffects(
+        query: String,
+        category: MegaEffectCategory? = nil,
+        limit: Int = 50
+    ) -> [EffectLibraryEntry] {
+        MegaEffectLibrary.search(query, category: category, limit: limit)
+    }
+
+    @discardableResult
+    public func applyLibraryEffect(id: String, toLayer layerID: LayerID? = nil) throws -> [EffectInstance] {
+        guard let targetID = layerID ?? selectedLayerID,
+              let idx = activeComposition.layers.firstIndex(where: { $0.id == targetID }) else {
+            throw OpenStarStudioError.missingActiveLayer
+        }
+        let instances = MegaEffectLibrary.instantiate(entryID: id, duration: activeComposition.duration)
+        guard !instances.isEmpty else { return [] }
+        recordUndoPoint()
+        activeComposition.layers[idx].effects.append(contentsOf: instances)
+        lastStatusMessage = "Applied \(instances.count) effect stage(s)"
+        return instances
+    }
+
+    // MARK: - Keyframe Graph & QR Preset Exchange
+
+    public func applyGraphPreset(_ preset: GraphPreset) {
+        graphSession.applyPreset(preset)
+        lastStatusMessage = "Graph: \(preset.name)"
+    }
+
+    public func invertActiveGraph() {
+        graphSession.invert()
+    }
+
+    public func mirrorActiveGraph() {
+        graphSession.mirror()
+    }
+
+    public func exportSelectedLayerAsQRCard(name: String, author: String = "OpenStar") throws -> RenderedQRCard {
+        guard let layerID = selectedLayerID,
+              let layer = activeComposition.layers.first(where: { $0.id == layerID }) else {
+            throw OpenStarStudioError.missingActiveLayer
+        }
+        let preset = OpenStarQRPreset.effectChain(name: name, author: author, effects: layer.effects)
+        return try QRCardRenderer.renderPresetCard(for: preset)
+    }
+
+    @discardableResult
+    public func importQRPreset(from qrString: String) throws -> OpenStarQRPreset {
+        let preset = try QRCodeCodec.decode(qrString)
+        recordUndoPoint()
+        switch preset.body {
+        case .multiLayer(let templateComp):
+            activeComposition = templateComp
+            selectedLayerID = activeComposition.layers.first?.id
+        case .effectChain(let effects):
+            if let layerID = selectedLayerID,
+               let idx = activeComposition.layers.firstIndex(where: { $0.id == layerID }) {
+                activeComposition.layers[idx].effects.append(contentsOf: effects)
+            }
+        case .customGraph(let graphPreset):
+            graphSession.applyPreset(graphPreset)
+            project.customGraphPresets.append(graphPreset)
+        case .singleEffect(let effect):
+            if let layerID = selectedLayerID,
+               let idx = activeComposition.layers.firstIndex(where: { $0.id == layerID }) {
+                activeComposition.layers[idx].effects.append(effect)
+            }
+        case .velocityCurve(let curve):
+            if let clipID = selectedClipID,
+               let idx = project.timeline.clips.firstIndex(where: { $0.id == clipID }) {
+                project.timeline.clips[idx].velocityCurve = curve
+            }
+        case .textStyle(let typography):
+            let nextZ = (activeComposition.layers.map(\.zIndex).max() ?? -1) + 1
+            let textLayer = Layer(
+                name: preset.name,
+                zIndex: nextZ,
+                kind: .text3D(typography),
+                timeRange: MediaTimeRange(start: .zero, duration: activeComposition.duration)
+            )
+            activeComposition.layers.append(textLayer)
+            selectedLayerID = textLayer.id
+        case .colorGrade(let gradeEffects):
+            if let layerID = selectedLayerID,
+               let idx = activeComposition.layers.firstIndex(where: { $0.id == layerID }) {
+                activeComposition.layers[idx].effects.append(contentsOf: gradeEffects)
+            }
+        }
+        lastStatusMessage = "Imported QR preset '\(preset.name)'"
+        return preset
+    }
+
+    // MARK: - Hybrid Clip-Baking, Universal FFmpeg Import & Export
+
+    public func bakeActiveComposition(
+        sourceAssetID: AssetID = AssetID(),
+        bakeSettings: ExportSettings = ExportSettings(resolutionPreset: .custom, frameRate: .fps30, codec: .h264, bitrateMbps: 16.0, includeAudio: false)
+    ) async throws -> ClipBakeResult {
+        isBaking = true
+        bakeProgress = 0.0
+        defer { isBaking = false }
+
+        var workingProject = project
+        let result = try await baker.bakeMultiLayer(
+            composition: activeComposition,
+            into: &workingProject,
+            projectDirectory: projectDirectory,
+            timelineStart: project.timeline.totalDuration,
+            sourceAssetID: sourceAssetID,
+            bakeSettings: bakeSettings,
+            progress: { [weak self] p in
+                Task { @MainActor in
+                    self?.bakeProgress = p
+                }
+            }
+        )
+        recordUndoPoint()
+        project = workingProject
+        selectedClipID = result.clip.id
+        bakeProgress = 1.0
+        lastStatusMessage = "Baked '\(result.clip.name)'"
+        return result
+    }
+
+    public func importMedia(from url: URL) async throws -> MediaImportResult {
+        var workingProject = project
+        let result = try await baker.importUniversalMedia(
+            from: url,
+            into: &workingProject,
+            projectDirectory: projectDirectory
+        )
+        recordUndoPoint()
+        project = workingProject
+        lastStatusMessage = result.transcodedViaFFmpeg
+            ? "Imported & transcoded '\(result.asset.originalFilename)' via FFmpeg"
+            : "Imported '\(result.asset.originalFilename)'"
+        return result
+    }
+
+    public func exportActiveComposition(
+        to outputURL: URL,
+        settings: ExportSettings? = nil,
+        audioMix: StereoAudioBuffer? = nil
+    ) async throws -> ExportOutputReport {
+        isExporting = true
+        exportProgress = 0.0
+        defer { isExporting = false }
+
+        let report = try await exporter.exportComposition(
+            activeComposition,
+            canvas: project.canvas,
+            settings: settings ?? project.exportSettings,
+            to: outputURL,
+            audioMix: audioMix,
+            audioModifiers: project.timeline.audioModifiers,
+            masterFFT: masterFFTTrack,
+            progress: { [weak self] p in
+                Task { @MainActor in
+                    self?.exportProgress = p
+                }
+            }
+        )
+        exportProgress = 1.0
+        lastStatusMessage = "Exported \(report.frameCount) frames"
+        return report
+    }
+}

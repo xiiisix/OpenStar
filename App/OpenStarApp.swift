@@ -8,6 +8,7 @@ import OpenStarMotion
 import OpenStarVision
 import OpenStarFFmpeg
 import OpenStarAudio
+import OpenStarStudio
 
 @main
 struct OpenStarApp: App {
@@ -63,15 +64,12 @@ struct BootstrapStatusView: View {
         }
     }
 
+    @MainActor
     private func runMetalSelfCheck() -> String {
         do {
-            let context = try MetalDeviceContext()
-            let fxPipeline = try OpenStarEffectPipeline(deviceContext: context)
-            _ = try MetalTransitionRenderer(deviceContext: context)
-            _ = try OpticalFlowInterpolator(deviceContext: context)
-            _ = try MetalMaskPipeline(deviceContext: context)
-            _ = OverlayLayerRenderer(deviceContext: context)
-            return "\(context.device.name) (\(fxPipeline.supportedEffects.count) shaders + Motion, Vision & Audio/3D Text GPU ready)"
+            let stack = try OpenStarRenderStack()
+            _ = EditorWorkspaceStore(renderStack: stack)
+            return "\(stack.deviceContext.device.name) (\(stack.effectPipeline.supportedEffects.count) shaders + Motion, Vision, Audio & Studio Export ready)"
         } catch {
             return "Unavailable: \(error.localizedDescription)"
         }
