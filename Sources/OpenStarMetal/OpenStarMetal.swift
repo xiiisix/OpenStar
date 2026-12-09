@@ -71,6 +71,26 @@ public protocol MaskAndMatteRenderHook: Sendable {
     ) throws
 }
 
+/// Extension hook allowing Phase 7 (`OpenStarAudio`) to rasterize `.text3D` and `.neonPaint`
+/// layers into Metal textures directly inside `MetalCompositorEngine`.
+public protocol OverlayLayerRenderHook: Sendable {
+    func renderTypography(
+        spec: TypographySpec,
+        time: MediaTime,
+        frameRate: FrameRate,
+        targetTexture: any MTLTexture,
+        commandBuffer: any MTLCommandBuffer
+    ) throws
+
+    func renderNeonPaint(
+        spec: NeonPaintSpec,
+        time: MediaTime,
+        frameRate: FrameRate,
+        targetTexture: any MTLTexture,
+        commandBuffer: any MTLCommandBuffer
+    ) throws
+}
+
 /// Thread-safe Metal GPU device, compiled shader pipelines, and sampler container.
 public final class MetalDeviceContext: @unchecked Sendable {
     public let device: any MTLDevice

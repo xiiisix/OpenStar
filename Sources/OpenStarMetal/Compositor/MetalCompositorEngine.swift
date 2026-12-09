@@ -91,18 +91,21 @@ public final class MetalCompositorEngine: @unchecked Sendable {
     public let evaluator: PropertyEvaluator
     public let effectRenderHook: (any EffectRenderHook)?
     public let maskRenderHook: (any MaskAndMatteRenderHook)?
+    public let overlayRenderHook: (any OverlayLayerRenderHook)?
     private let texturePool = ScratchTexturePool()
 
     public init(
         context: MetalDeviceContext,
         evaluator: PropertyEvaluator = PropertyEvaluator(),
         effectRenderHook: (any EffectRenderHook)? = nil,
-        maskRenderHook: (any MaskAndMatteRenderHook)? = nil
+        maskRenderHook: (any MaskAndMatteRenderHook)? = nil,
+        overlayRenderHook: (any OverlayLayerRenderHook)? = nil
     ) {
         self.context = context
         self.evaluator = evaluator
         self.effectRenderHook = effectRenderHook
         self.maskRenderHook = maskRenderHook
+        self.overlayRenderHook = overlayRenderHook
     }
 
     public func render(
@@ -184,6 +187,28 @@ public final class MetalCompositorEngine: @unchecked Sendable {
             } else if let boundTexture = sources.texturesByLayerID[layer.id] {
                 rawLayerTexture = boundTexture
                 isPremultipliedInput = sources.premultipliedLayerIDs.contains(layer.id)
+            } else if case .text3D(let textSpec) = layer.kind, let overlayHook = overlayRenderHook {
+                let textTex = try borrow(w: width, h: height, fmt: format)
+                try overlayHook.renderTypography(
+                    spec: textSpec,
+                    time: time,
+                    frameRate: canvas.frameRate,
+                    targetTexture: textTex,
+                    commandBuffer: commandBuffer
+                )
+                rawLayerTexture = textTex
+                isPremultipliedInput = true
+            } else if case .neonPaint(let paintSpec) = layer.kind, let overlayHook = overlayRenderHook {
+                let paintTex = try borrow(w: width, h: height, fmt: format)
+                try overlayHook.renderNeonPaint(
+                    spec: paintSpec,
+                    time: time,
+                    frameRate: canvas.frameRate,
+                    targetTexture: paintTex,
+                    commandBuffer: commandBuffer
+                )
+                rawLayerTexture = paintTex
+                isPremultipliedInput = true
             } else {
                 return false
             }

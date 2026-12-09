@@ -7,6 +7,7 @@ import OpenStarShaders
 import OpenStarMotion
 import OpenStarVision
 import OpenStarFFmpeg
+import OpenStarAudio
 
 @main
 struct OpenStarApp: App {
@@ -69,7 +70,8 @@ struct BootstrapStatusView: View {
             _ = try MetalTransitionRenderer(deviceContext: context)
             _ = try OpticalFlowInterpolator(deviceContext: context)
             _ = try MetalMaskPipeline(deviceContext: context)
-            return "\(context.device.name) (\(fxPipeline.supportedEffects.count) shaders + Motion & Vision GPU ready)"
+            _ = OverlayLayerRenderer(deviceContext: context)
+            return "\(context.device.name) (\(fxPipeline.supportedEffects.count) shaders + Motion, Vision & Audio/3D Text GPU ready)"
         } catch {
             return "Unavailable: \(error.localizedDescription)"
         }

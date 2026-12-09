@@ -37,9 +37,12 @@ let package = Package(
         .library(
             name: "OpenStarFFmpeg",
             targets: ["OpenStarFFmpeg"]
+        ),
+        .library(
+            name: "OpenStarAudio",
+            targets: ["OpenStarAudio"]
         )
-        // Future Phase 7-8 library products:
-        // .library(name: "OpenStarAudio", targets: ["OpenStarAudio"]),       // Phase 7: Multi-track audio mixer, DSP FX, vDSP waveform & FFT Beat Linker
+        // Future Phase 8 library products:
         // .library(name: "OpenStarUI", targets: ["OpenStarUI"])              // Phase 8: SwiftUI ProMotion Editor Workspace, Camera Recorder & AVAssetWriter exporter
     ],
     targets: [
@@ -128,6 +131,21 @@ let package = Package(
             swiftSettings: [
                 .swiftLanguageMode(.v6),
                 .enableUpcomingFeature("ExistentialAny")
+            ]
+        ),
+        .target(
+            name: "OpenStarAudio",
+            dependencies: ["OpenStarCore", "OpenStarMetal"],
+            swiftSettings: [
+                .swiftLanguageMode(.v6),
+                .enableUpcomingFeature("ExistentialAny")
+            ]
+        ),
+        .testTarget(
+            name: "OpenStarAudioTests",
+            dependencies: ["OpenStarAudio", "OpenStarMetal", "OpenStarCore"],
+            swiftSettings: [
+                .swiftLanguageMode(.v6)
             ]
         ),
         .testTarget(

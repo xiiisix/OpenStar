@@ -138,7 +138,7 @@ public struct BaselineEasingEvaluator: EasingEvaluator {
 
 /// Evaluates `AnimatableProperty<T>` at any clip-relative `MediaTime`.
 public struct PropertyEvaluator: Sendable {
-    private let easingEvaluator: any EasingEvaluator
+    public let easingEvaluator: any EasingEvaluator
 
     public init(easingEvaluator: any EasingEvaluator = BaselineEasingEvaluator()) {
         self.easingEvaluator = easingEvaluator
