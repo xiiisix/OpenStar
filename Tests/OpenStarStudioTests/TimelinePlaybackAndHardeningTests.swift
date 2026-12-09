@@ -125,7 +125,7 @@ final class TimelinePlaybackAndHardeningTests: XCTestCase {
         )
         _ = try await compExporter.exportComposition(
             MultiLayerComposition(name: "Clip 2", duration: clipDur, layers: [
-                Layer(name: "Magenta", zIndex: 0, kind: .generator(.solid(.neonMagenta)), timeRange: MediaTimeRange(start: .zero, duration: clipDur))
+                Layer(name: "Magenta", zIndex: 0, kind: .generator(.solidColor(.neonMagenta)), timeRange: MediaTimeRange(start: .zero, duration: clipDur))
             ]),
             canvas: canvas,
             settings: bakeSettings,
