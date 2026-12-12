@@ -7,7 +7,7 @@ import OpenStarStudio
 /// Edge-to-edge Video Star–style iOS editor powered by OpenStar's native Metal GPU shaders,
 /// 2,738-effect `MegaEffectLibrary`, `OSQR1` QR engine, Vision AI Rotoscoping, and FFmpeg 9.0.3.
 public struct OpenStarEditorView: UIViewControllerRepresentable {
-    public static var resourceBundle: Bundle { Bundle.module }
+    public nonisolated static var resourceBundle: Bundle { Bundle.module }
 
     public init() {}
 
@@ -236,7 +236,7 @@ private final class OpenStarEditorController: UIViewController, WKNavigationDele
     func webView(
         _ webView: WKWebView,
         decidePolicyFor navigationAction: WKNavigationAction,
-        decisionHandler: @escaping (WKNavigationActionPolicy) -> Void
+        decisionHandler: @escaping @MainActor @Sendable (WKNavigationActionPolicy) -> Void
     ) {
         let local = navigationAction.request.url?.isFileURL == true
         decisionHandler(local ? .allow : .cancel)
