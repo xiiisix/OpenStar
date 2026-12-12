@@ -31,3 +31,4 @@ TempMedia/
 *.png
 !App/**/*.png
 !Resources/**/*.png
+!Sources/OpenStarUI/**/*.png

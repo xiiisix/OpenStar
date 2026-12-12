@@ -45,6 +45,10 @@ let package = Package(
         .library(
             name: "OpenStarStudio",
             targets: ["OpenStarStudio"]
+        ),
+        .library(
+            name: "OpenStarUI",
+            targets: ["OpenStarUI"]
         )
     ],
     targets: [
@@ -158,6 +162,40 @@ let package = Package(
             swiftSettings: [
                 .swiftLanguageMode(.v6),
                 .enableUpcomingFeature("ExistentialAny")
+            ]
+        ),
+        .target(
+            name: "OpenStarUI",
+            dependencies: [
+                "OpenStarCore",
+                "OpenStarQR",
+                "OpenStarMetal",
+                "OpenStarShaders",
+                "OpenStarMotion",
+                "OpenStarVision",
+                "OpenStarAudio",
+                "OpenStarFFmpeg",
+                "OpenStarStudio"
+            ],
+            resources: [
+                .copy("Resources/Editor")
+            ],
+            swiftSettings: [
+                .swiftLanguageMode(.v6),
+                .enableUpcomingFeature("ExistentialAny")
+            ]
+        ),
+        .testTarget(
+            name: "OpenStarUITests",
+            dependencies: [
+                "OpenStarUI",
+                "OpenStarStudio",
+                "OpenStarFFmpeg",
+                "OpenStarQR",
+                "OpenStarCore"
+            ],
+            swiftSettings: [
+                .swiftLanguageMode(.v6)
             ]
         ),
         .testTarget(

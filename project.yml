@@ -120,8 +120,11 @@ targets:
         product: OpenStarAudio
       - package: OpenStarPackage
         product: OpenStarStudio
+      - package: OpenStarPackage
+        product: OpenStarUI
       # Required Apple iOS Frameworks
       - sdk: AVFoundation.framework
+      - sdk: WebKit.framework
       - sdk: Metal.framework
       - sdk: MetalKit.framework
       - sdk: CoreImage.framework
