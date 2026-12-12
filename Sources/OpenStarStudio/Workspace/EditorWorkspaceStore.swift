@@ -46,11 +46,14 @@ public final class EditorWorkspaceStore {
 
     @ObservationIgnored public let renderStack: OpenStarRenderStack
     @ObservationIgnored public let exporter: OpenStarVideoExporter
+    @ObservationIgnored public let batchExporter: BatchExportQueue
     @ObservationIgnored public let timelineExporter: TimelineCompositionExporter
     @ObservationIgnored public let videoFrameCache: VideoFrameSourceCache
+    @ObservationIgnored public let thumbnailGenerator: ThumbnailStripGenerator
     @ObservationIgnored public let playbackEngine: StudioPlaybackEngine
     @ObservationIgnored public let voiceoverRecorder: VoiceoverRecorderEngine
     @ObservationIgnored public let packageManager: ProjectPackageManager
+    @ObservationIgnored public let bundleArchiver: PortableBundleArchiver
     @ObservationIgnored public let autosaveManager: AutosaveRecoveryManager
     @ObservationIgnored public let customAssetImporter: CustomAssetImporter
     @ObservationIgnored public let clipProcessor: ClipMediaProcessor
@@ -79,11 +82,14 @@ public final class EditorWorkspaceStore {
             .appendingPathComponent("OpenStarProject_\(project.id.rawValue.uuidString)", isDirectory: true)
         self.renderStack = renderStack
         self.exporter = OpenStarVideoExporter(renderStack: renderStack)
+        self.batchExporter = BatchExportQueue(exporter: self.exporter)
         self.timelineExporter = TimelineCompositionExporter(renderStack: renderStack)
         self.videoFrameCache = VideoFrameSourceCache(deviceContext: renderStack.deviceContext)
+        self.thumbnailGenerator = ThumbnailStripGenerator(renderStack: renderStack)
         self.playbackEngine = StudioPlaybackEngine(renderStack: renderStack)
         self.voiceoverRecorder = VoiceoverRecorderEngine()
         self.packageManager = ProjectPackageManager()
+        self.bundleArchiver = PortableBundleArchiver()
         self.autosaveManager = AutosaveRecoveryManager()
         self.customAssetImporter = CustomAssetImporter(renderStack: renderStack)
         self.clipProcessor = ClipMediaProcessor(renderStack: renderStack, frameCache: self.videoFrameCache)
@@ -556,11 +562,12 @@ public final class EditorWorkspaceStore {
         return results
     }
 
-    /// Reclaims all GPU, Vision, and decoded video frame caches on memory pressure.
+    /// Reclaims all GPU, Vision, thumbnail, and decoded video frame caches on memory pressure.
     public func purgeMemoryCaches() {
         renderStack.purgeMemoryCaches()
         videoFrameCache.purgeCache()
-        lastStatusMessage = "Cleared GPU & frame caches"
+        thumbnailGenerator.purgeCache()
+        lastStatusMessage = "Cleared GPU, thumbnail & frame caches"
     }
 
     // MARK: - Phase 10: Masking, Tracking, Voiceover & Package Hygiene
@@ -782,5 +789,107 @@ public final class EditorWorkspaceStore {
         project = working
         lastStatusMessage = "Created reversed clip proxy"
         return result
+    }
+
+    // MARK: - Phase 12: Beat Choreography, 60+ Multi-Layer Templates, Posters, Batch Export & Portable Bundles
+
+    /// Applies one of OpenStar's 60+ built-in Multi-Layer templates onto the active composition,
+    /// registering any accompanying FFT `AudioReactiveModifier`s on the timeline.
+    @discardableResult
+    public func applyMultiLayerTemplate(
+        id templateID: String,
+        subjectAssetID: AssetID? = nil,
+        headlineText: String = "OPENSTAR"
+    ) throws -> InstantiatedTemplateResult {
+        guard let built = MultiLayerTemplateLibrary.instantiate(
+            templateID: templateID,
+            subjectAssetID: subjectAssetID,
+            headlineText: headlineText
+        ) else {
+            throw OpenStarMotionError.invalidClipEdit("Unknown Multi-Layer template '\(templateID)'.")
+        }
+        recordUndoPoint()
+        activeComposition = built.composition
+        selectedLayerID = activeComposition.layers.first?.id
+        if !built.audioModifiers.isEmpty {
+            project.timeline.audioModifiers.append(contentsOf: built.audioModifiers)
+        }
+        lastStatusMessage = "Applied template '\(built.composition.name)'"
+        return built
+    }
+
+    /// Auto-choreographs keyframes & shaders on the selected layer snapped to `project.timeline.beatMarkers`.
+    @discardableResult
+    public func applyBeatChoreographyToSelectedLayer(
+        style: BeatChoreographyStyle = .amvFullCombo,
+        intensity: Double = 1.0,
+        beatStride: Int = 1
+    ) throws -> Int {
+        guard let layerID = selectedLayerID,
+              let idx = activeComposition.layers.firstIndex(where: { $0.id == layerID }) else {
+            throw OpenStarStudioError.missingActiveLayer
+        }
+        recordUndoPoint()
+        let hits = BeatAutoEditEngine.applyBeatChoreography(
+            to: &activeComposition.layers[idx],
+            beatMarkers: project.timeline.beatMarkers,
+            style: style,
+            intensity: intensity,
+            beatStride: beatStride
+        )
+        lastStatusMessage = "Synced \(hits) beat hit(s) (\(style.displayName))"
+        return hits
+    }
+
+    /// Generates and applies a beat-synced `VelocityCurve` onto the selected timeline clip.
+    @discardableResult
+    public func applyBeatVelocityToSelectedClip(
+        style: VelocityEditStyle = .velocityPump,
+        interpolation: FrameInterpolationMode = .opticalFlow
+    ) throws -> VelocityCurve {
+        guard let clipID = selectedClipID,
+              let idx = project.timeline.clips.firstIndex(where: { $0.id == clipID }) else {
+            throw OpenStarMotionError.invalidClipEdit("No clip selected for velocity curve.")
+        }
+        recordUndoPoint()
+        let clipDur = project.timeline.clips[idx].sourceRange.duration
+        let curve = BeatAutoEditEngine.generateVelocityCurve(
+            beatMarkers: project.timeline.beatMarkers,
+            clipDuration: clipDur,
+            style: style,
+            interpolation: interpolation
+        )
+        project.timeline.clips[idx].velocityCurve = curve
+        lastStatusMessage = "Applied \(style.displayName) velocity curve"
+        return curve
+    }
+
+    /// Renders and saves a live GPU cover poster (`poster.jpg`) inside `projectDirectory`.
+    @discardableResult
+    public func saveProjectPoster(at time: MediaTime? = nil) throws -> URL {
+        let url = try thumbnailGenerator.saveProjectPoster(
+            composition: activeComposition,
+            canvas: project.canvas,
+            to: projectDirectory,
+            at: time ?? playheadTime
+        )
+        lastStatusMessage = "Saved project poster"
+        return url
+    }
+
+    /// Exports the current project and all referenced assets into a portable `.openstarpack` file.
+    @discardableResult
+    public func exportPortableProjectBundle(
+        to bundleURL: URL,
+        includeBakedProxies: Bool = false
+    ) throws -> PortableBundleReport {
+        let report = try bundleArchiver.exportBundle(
+            project: project,
+            projectDirectory: projectDirectory,
+            to: bundleURL,
+            includeBakedProxies: includeBakedProxies
+        )
+        lastStatusMessage = "Exported portable bundle (\(report.embeddedFileCount) asset(s))"
+        return report
     }
 }

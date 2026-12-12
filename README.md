@@ -191,13 +191,19 @@ OpenStar/
 │   │   └── Graphics/
 │   │       ├── Typography3DRenderer.swift   # CoreText/CoreGraphics 3D extrusion, arc paths & 6 per-char animators -> Metal
 │   │       └── NeonPaintRenderer.swift      # Pressure-sensitive neon/calligraphic/dashed strokes & frame scribbles -> Metal
-│   └── OpenStarStudio/                      # [Phase 8–11 Backend] Render stack, playback, voiceover, power tools, package/autosave & store
+│   └── OpenStarStudio/                      # [Phase 8–12 Backend] Render stack, playback, choreography, 60+ templates, batch export & store
 │       ├── OpenStarStudio.swift             # OpenStarRenderStack (Metal/Shaders/Motion/Vision/Audio/FFmpeg + memory purge)
+│       ├── Choreography/
+│       │   └── BeatAutoEditEngine.swift     # Beat-synced Velocity curves (5 archetypes), AMV keyframe/FX hits & beat montage builder
+│       ├── Templates/
+│       │   └── MultiLayerTemplateLibrary.swift # 60+ GPU-ready Multi-Layer, 3D Transition, Kinetic Title & Audio-Reactive QR templates
 │       ├── Export/
 │       │   ├── OpenStarVideoExporter.swift  # Hardware AVAssetWriter (H.264/HEVC/ProRes 4444) + FFmpeg audio mux & GIF export
-│       │   └── TimelineCompositionExporter.swift # Full multi-clip Timeline GPU renderer (transitions, inline FX, velocity & audio mix)
+│       │   ├── TimelineCompositionExporter.swift # Full multi-clip Timeline GPU renderer (transitions, inline FX, velocity & audio mix)
+│       │   └── BatchExportQueue.swift       # Multi-aspect / multi-format batch export (9:16 + 1:1 + 16:9 + GIF)
 │       ├── Playback/
 │       │   ├── VideoFrameSourceCache.swift  # Thread-safe LRU AVAssetImageGenerator/CGImageSource -> Metal .private texture cache
+│       │   ├── ThumbnailStripGenerator.swift# Cached timeline filmstrip thumbnails & live GPU Projects Hub cover poster renderer
 │       │   └── StudioPlaybackEngine.swift   # 120fps ProMotion CADisplayLink clock, AVAudioEngine preview sync & loop ranges
 │       ├── Baking/
 │       │   ├── HybridClipBaker.swift        # Bake/Unbake Multi-Layer/Effects, Hot-Swap DAG invalidation & universal FFmpeg import
@@ -208,7 +214,8 @@ OpenStar/
 │       ├── Storage/
 │       │   ├── ProjectPackageManager.swift  # .openstar bundle CRUD, orphan pruning, DAG audit & iOS Photos Library export bridge
 │       │   ├── AutosaveRecoveryManager.swift# Debounced crash-safe atomic .autosave.openstar recovery manager
-│       │   └── CustomAssetImporter.swift    # Custom .cube 3D LUT -> GPU cache & CoreText .ttf/.otf font asset importer
+│       │   ├── CustomAssetImporter.swift    # Custom .cube 3D LUT -> GPU cache & CoreText .ttf/.otf font asset importer
+│       │   └── PortableBundleArchiver.swift # Self-contained SHA-256 verified .openstarpack AirDrop/share bundle exporter & importer
 │       ├── Vision/
 │       │   └── MaskAndTrackingCoordinator.swift # AI Rotoscope, Shape/Pen masks, Track Mattes & MotionTrackBaker studio bridge
 │       └── Workspace/
@@ -240,7 +247,8 @@ OpenStar/
 - [x] **Phase 8 (Backend Engines):** Unified `OpenStarRenderStack`, Hardware `AVAssetWriter` + FFmpeg Audio/GIF Export, Hybrid Clip-Baking/Hot-Swap, Live FX/Stop-Motion Camera & `@Observable` `EditorWorkspaceStore`
 - [x] **Phase 9 (Timeline Mastering, Playback Cache & Hardening):** Full Multi-Clip `TimelineCompositionExporter` (transitions + inline FX + multi-track audio mixdown), `VideoFrameSourceCache` LRU GPU decoder, one-tap `reBakeStaleClips()`, memory-warning cache purging & 1024×1024 `AppIcon` asset catalog
 - [x] **Phase 10 (Live 120fps Playback, Voiceover, Project Packages & Masking Coordinator):** `StudioPlaybackEngine` (`CADisplayLink` ProMotion + `AVAudioEngine` preview), `VoiceoverRecorderEngine` (`vDSP` VU metering + WAV track attach), `ProjectPackageManager` (bundle CRUD, orphan pruning, DAG audit, iOS Photos Library export), `MaskAndTrackingCoordinator` & full-hook `OpenStarMetalCanvasView`
-- [x] **Phase 11 (Studio Power Tools & Crash Recovery):** `AutosaveRecoveryManager` (crash-safe atomic recovery), `CustomAssetImporter` (`.cube` 3D LUT GPU upload + `.ttf`/`.otf` CoreText fonts), `ClipMediaProcessor` (FFmpeg audio extraction, reversed clip proxy & GPU velocity slow-mo baking), `StudioClipboard` (fresh-ID cloning), Beat Auto-Split & Clip Merge *(awaiting final UI layer)*
+- [x] **Phase 11 (Studio Power Tools & Crash Recovery):** `AutosaveRecoveryManager` (crash-safe atomic recovery), `CustomAssetImporter` (`.cube` 3D LUT GPU upload + `.ttf`/`.otf` CoreText fonts), `ClipMediaProcessor` (FFmpeg audio extraction, reversed clip proxy & GPU velocity slow-mo baking), `StudioClipboard` (fresh-ID cloning), Beat Auto-Split & Clip Merge
+- [x] **Phase 12 (Beat Auto-Edit Choreography, 60+ QR Templates, Thumbnails, Batch Export & Portable Bundles):** `BeatAutoEditEngine` (velocity curves, AMV choreography, beat montage), `MultiLayerTemplateLibrary` (60 GPU-ready QR templates), `ThumbnailStripGenerator` (filmstrip + live GPU posters), `BatchExportQueue` (multi-aspect social batch + GIF) & SHA-256 verified `.openstarpack` `PortableBundleArchiver` *(awaiting final UI layer)*
 
 ---
 
