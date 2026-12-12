@@ -67,41 +67,43 @@ button:active .recorded-icon,.play-disc:active svg{scale:.93}
 .key-btn img{max-width:30px;max-height:30px}
 /* Portrait measurements from the supplied recording, expressed in the editor's 390-point space. */
 .panel.menu:has(.original-new){border:0;border-radius:9px;box-shadow:none;background:#fff;overflow:hidden}
-.panel.menu>.original-new{height:252px;grid-template-rows:repeat(5,48px);padding:6px 0}
-.panel.menu>.original-new>button{min-height:0;height:48px;line-height:0;background:#fff;padding:0;border-bottom:1px solid #c5c5c5}
-.panel.menu>.original-new>button:nth-child(even){border-left:1px solid #c5c5c5}
+.panel.menu>.original-new{height:auto;grid-template-rows:repeat(5,46px);padding:0}
+.panel.menu>.original-new>button{min-height:46px;height:46px;line-height:1.15;background:#fff;color:var(--ink,#af126f);font-size:15px;font-weight:600;padding:0 8px;border-bottom:1px solid #d4d4d4}
+.panel.menu>.original-new>button:nth-child(even){border-left:1px solid #d4d4d4}
 .panel.menu>.original-new>button:nth-last-child(-n+2){border-bottom:0}
-.original-new img{width:117px;height:auto;pointer-events:none}
 #overlay:has(.original-new) .scrim{background:rgba(0,0,0,.18)}
 #overlay:has(.original-new) .popover-pointer.bottom{width:22px;height:22px;background:white;border:0}
-.layer-tools{padding-top:0}
-.layer-tools button{height:49px;background-repeat:no-repeat;background-position:center;background-size:100% 48px;font-size:0}
-.layer-tools button>*{visibility:hidden}
-.layer-tools button:nth-child(1){background-image:var(--layer-tool-0);font-size:0;opacity:1}
-.layer-tools button:nth-child(2){background-image:var(--layer-tool-1)}
-.layer-tools button:nth-child(3){background-image:var(--layer-tool-2)}
-.layer-tools button:nth-child(4){background-image:var(--layer-tool-3)}
-.layer-tools button:nth-child(5){background-image:var(--layer-tool-4)}
+.layer-tools{padding-top:3px}
+.layer-tools button{height:44px;background-image:none!important;font-size:10px;font-weight:600;color:var(--ink,#af126f)}
+.layer-tools button>*{visibility:visible}
+.layer-tools .fx-label{font-size:11px;line-height:1.1;color:#666;font-weight:650}
 .panel.source{padding-top:var(--top);border:0;border-bottom:1px solid #bbb;border-radius:0;box-shadow:none}
 .panel.source button{height:40.5px;line-height:18px;font-size:16px;padding:0 12px}
 .panel.source button[data-a="source:Animated Text"]{padding:0 25px}
 .importstrip{bottom:0;height:auto;align-items:flex-start;padding:10px;gap:11px;background:rgba(141,141,141,.65)}
 .importstrip button{width:116px;height:145px;font-size:68px;font-weight:400}
-.re-options{height:47px;padding:0 7px;gap:6px;background:white var(--triangle-field) left top/46px 39px}
-.re-options button{background-color:transparent;background-repeat:no-repeat;background-size:contain;background-position:center;color:transparent;border:0}
-.re-options button>*{visibility:hidden}
-.re-options .red-action:first-child{width:82px;height:39px;background-image:var(--re-apply)}
-.re-options .slim{width:55px;height:32px;background-size:27px 30px;background-image:var(--re-info)}
-.re-options .spacer+.red-action{width:82px;height:41px;background-image:var(--re-quick)}
-.re-options .icon:last-child{width:42px;height:44px;background-image:var(--re-menu)}
-.quick-strip{height:51px;gap:0}.quick-chip{width:49px;height:49px}.clear-quick{width:50px;height:49px;border:0;font-size:0;background:var(--re-clear) center/42px 41px no-repeat}
-.quick-strip>.icon{width:50px}
-.panel.menu>.original-new{grid-template-rows:54px 48px 48px 48px 54px;padding:0}
-.panel.menu>.original-new>button{height:100%}
-.panel.menu>.original-new>button:nth-child(-n+2){padding-top:6px}
-.panel.menu>.original-new>button:nth-last-child(-n+2){padding-bottom:6px}
-.original-new img{transform:translateY(.65px)}
-.original-new button:nth-child(odd) img{transform:translate(1px,.65px)}
+.re-options{height:47px;padding:0 8px;gap:6px;background:white var(--triangle-field) left top/46px 39px}
+.re-options button{background-image:none!important;color:var(--ink,#af126f)}
+.re-options button>*{visibility:visible}
+.re-options .red-action{padding:7px 11px;border-radius:7px;background:var(--ink,#af126f);color:#fff;font-size:13px;font-weight:650;height:34px}
+.quick-strip{height:54px;gap:2px;padding:0 4px}.quick-chip{width:50px;height:50px;border-radius:6px;overflow:hidden}.clear-quick{width:44px;height:44px;border:1.5px solid var(--ink,#af126f);border-radius:7px;font-size:22px;color:var(--ink,#af126f);background:#fff}
+.quick-strip>.icon{width:42px}
+.axis-seg{display:inline-flex;background:#e4e4e8;border-radius:7px;padding:2px;gap:2px;flex:none}
+.axis-seg button{min-width:28px;height:24px;border-radius:5px;font-size:12px;font-weight:700;color:#555;padding:0 7px}
+.axis-seg button.active{background:var(--ink,#af126f);color:#fff;box-shadow:0 1px 2px #0002}
+.fx-intensity-row{display:flex;align-items:center;gap:8px;padding:4px 10px;background:#f4f4f6;border-top:1px solid #d9d9d9;font-size:11px;font-weight:650;color:#444}
+.fx-intensity-row input{flex:1}
+.fx-intensity-row output{min-width:34px;text-align:right;color:var(--ink,#af126f)}
+.vs-sheet{position:fixed;inset:calc(var(--top) + 10px) 10px calc(var(--bottom) + 10px);z-index:120;background:#f9f9fb;color:#1d1d1f;border-radius:14px;border:1px solid #d2d2d7;display:flex;flex-direction:column;overflow:hidden;font-family:-apple-system,system-ui,sans-serif;box-shadow:0 10px 34px rgba(0,0,0,.22)}
+.vs-sheet-head{display:flex;align-items:center;justify-content:space-between;padding:10px 14px;background:#fff;border-bottom:1px solid #d9d9de}
+.vs-sheet-head strong{font-size:16px;color:var(--ink,#af126f)}
+.vs-sheet-head button{background:var(--ink,#af126f);color:#fff;border:0;border-radius:8px;padding:6px 12px;font-size:13px;font-weight:650}
+.vs-tabs{display:flex;gap:6px;overflow-x:auto;padding:8px 12px;background:#fff;border-bottom:1px solid #e2e2e7}
+.vs-tabs button{flex:0 0 auto;padding:6px 12px;border-radius:8px;border:1px solid #d4d4d8;background:#f4f4f6;color:#333;font-size:12px;font-weight:650}
+.vs-tabs button.active{background:var(--ink,#af126f);color:#fff;border-color:var(--ink,#af126f)}
+.vs-grid{flex:1;overflow:auto;padding:10px 12px;display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.vs-card{text-align:left;padding:9px 10px;border-radius:10px;border:1px solid #d9d9de;background:#fff;color:#1d1d1f}
+.vs-setting-row{display:flex;align-items:center;justify-content:space-between;padding:11px 14px;background:#fff;border-bottom:1px solid #e5e5ea;font-size:14px}
 
 /* The setup sheet occupies about 71% of the phone width in Getting Started. */
 .project-setup,.delete-confirm{left:50%;top:50%;transform:translate(-50%,-50%);background:white;overflow:hidden}

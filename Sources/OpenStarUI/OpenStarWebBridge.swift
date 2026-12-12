@@ -520,6 +520,25 @@ public final class OpenStarWebBridge: @unchecked Sendable {
                 timeSeconds: 0.0
             )
 
+        case "searchGiphy":
+            let query = ((payload["query"] as? String) ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
+            let stickersOnly = (payload["stickers"] as? Bool) ?? false
+            let limit = Swift.min(Swift.max((payload["limit"] as? Int) ?? 24, 1), 40)
+            let apiKey = ((payload["apiKey"] as? String) ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
+            return await searchGiphyLiveOrBundled(query: query, stickersOnly: stickersOnly, limit: limit, apiKey: apiKey)
+
+        case "downloadGiphyGIF":
+            guard let urlString = payload["url"] as? String,
+                  let url = URL(string: urlString),
+                  url.scheme == "https" else {
+                throw OpenStarUIError.invalidPayload("Expected HTTPS GIPHY 'url'.")
+            }
+            let (data, _) = try await URLSession.shared.data(from: url)
+            return [
+                "bytes": data.count,
+                "dataURL": "data:image/gif;base64,\(data.base64EncodedString())"
+            ]
+
         case "purgeCaches":
             purgeMemoryCaches()
             return ["purged": true]
@@ -675,5 +694,66 @@ public final class OpenStarWebBridge: @unchecked Sendable {
             throw OpenStarUIError.metalRenderUnavailable("Failed to encode 3D Metal texture PNG.")
         }
         return png
+    }
+
+    private func searchGiphyLiveOrBundled(
+        query: String,
+        stickersOnly: Bool,
+        limit: Int,
+        apiKey: String
+    ) async -> [String: Any] {
+        let endpointKind = stickersOnly ? "stickers" : "gifs"
+        let effectiveKey = apiKey.isEmpty ? "dc6zaTOxFJmzC" : apiKey
+        var comps = URLComponents(string: "https://api.giphy.com/v1/\(endpointKind)/\(query.isEmpty ? "trending" : "search")")
+        var qItems = [
+            URLQueryItem(name: "api_key", value: effectiveKey),
+            URLQueryItem(name: "limit", value: String(limit)),
+            URLQueryItem(name: "rating", value: "pg-13")
+        ]
+        if !query.isEmpty {
+            qItems.append(URLQueryItem(name: "q", value: query))
+        }
+        comps?.queryItems = qItems
+
+        if let url = comps?.url {
+            var req = URLRequest(url: url, timeoutInterval: 8.0)
+            req.setValue("OpenStar-iOS/1.0", forHTTPHeaderField: "User-Agent")
+            if let (data, resp) = try? await URLSession.shared.data(for: req),
+               let http = resp as? HTTPURLResponse,
+               (200..<300).contains(http.statusCode),
+               let json = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
+               let rows = json["data"] as? [[String: Any]] {
+                let parsed: [[String: Any]] = rows.compactMap { row in
+                    guard let id = row["id"] as? String,
+                          let images = row["images"] as? [String: Any] else { return nil }
+                    let fixed = (images["fixed_width"] as? [String: Any]) ?? (images["downsized"] as? [String: Any])
+                    let preview = (images["fixed_width_small"] as? [String: Any]) ?? fixed
+                    guard let fullURL = fixed?["url"] as? String,
+                          let thumbURL = preview?["url"] as? String else { return nil }
+                    return [
+                        "id": id,
+                        "title": (row["title"] as? String) ?? "GIF",
+                        "thumbURL": thumbURL,
+                        "fullURL": fullURL,
+                        "isBundled": false
+                    ]
+                }
+                if !parsed.isEmpty {
+                    return ["source": "giphy", "items": parsed]
+                }
+            }
+        }
+
+        // Seamless offline fallback to bundled animated overlay GIF clips
+        let bundled = OpenStarAssetCatalog.search(kind: .clip, query: query, limit: limit)
+        let fallbackItems: [[String: Any]] = bundled.map { item in
+            [
+                "id": item.id,
+                "title": item.name,
+                "assetID": item.id,
+                "isBundled": true
+            ]
+        }
+        return ["source": "bundled", "items": fallbackItems]
     }
 }

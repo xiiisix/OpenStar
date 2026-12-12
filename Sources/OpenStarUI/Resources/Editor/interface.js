@@ -176,14 +176,17 @@ function setCurve(curve){
 const quickNames=['Original','Glow','RGB Split','VHS Tape','CRT','Glitch','Noir B&W','Violet','Negative','Contrast','Fade','Teal & Orange','Cyberpunk','Golden Hour','Duotone','Thermal'];
 const quickSlugs=['original','glow','rgb_split','vhs','crt','glitch','noir','violet','invert','contrast','fade','teal_orange','cyberpunk','golden_hour','duotone','thermal'];
 const quickFilters=['none','brightness(1.16) contrast(1.08) saturate(1.25)','contrast(1.18) saturate(1.35)','contrast(1.12) saturate(.88) sepia(.16)','contrast(1.2) saturate(1.15)','contrast(1.3) hue-rotate(25deg)','grayscale(1) contrast(1.45)','sepia(.8) hue-rotate(235deg) saturate(2.8)','invert(1)','contrast(1.55) saturate(1.15)','saturate(.65) contrast(.84) brightness(1.12)','contrast(1.14) saturate(1.25) sepia(.18) hue-rotate(-10deg)','contrast(1.22) saturate(1.55) hue-rotate(280deg)','sepia(.32) saturate(1.35) brightness(1.06)','grayscale(1) sepia(1) hue-rotate(155deg) saturate(2.8)','invert(1) hue-rotate(180deg) saturate(2.4)'];
-function quickFilter(i){return quickFilters[i]||'none';}
+function quickFilter(i,mix=1){const f=quickFilters[i]||'none';return mix<=0?'none':f;}
 function openReEffect(){if(!scene())return;pause();draft=copy(scene());screen='reEffect';previewRate=1;frame=0;clearPanel();render();}
 function quickFxPanel(){menu(quickNames.map((name,i)=>['selectQuick:'+i,name]),'right:7px;bottom:calc(var(--bottom) + 102px)','Quick FX');}
 function reEffectView(){
+    const qMix=draft.quickMix??100;
     const chips=quickNames.map((n,i)=>btn('selectQuick:'+i,n,'<img src="'+asset('fx-girl-'+quickSlugs[i]+'.jpg')+'" alt="">','quick-chip '+((draft.quickEffect||0)===i?'selected':''))).join('');
     return '<div class="re-head">'+icon('quickFx','Choose effect','grid')+btn('speedQuick','Playback speed',previewRate+'x','quick-speed')+'<i class="spacer"></i>'+icon('cancelLayers','Close Re-Effect','x')+'</div>'+
         '<div class="scene-stage re-stage"><div class="media">'+composition(draft,frame)+'</div>'+btn('play',playing?'Pause preview':'Play preview',playing?'':ic('play'),'quick-play')+'</div>'+
-        '<footer class="re-foot"><div class="re-scrub">'+range('time','Effect playhead',frame,0,draft.frames)+'</div><div class="re-options">'+btn('applyQuick','Apply Re-Effect','Re-Effect','red-action')+icon('quickFx','Effect information','info','slim')+'<i class="spacer"></i>'+btn('quickFx','Quick FX','Quick FX','red-action')+icon('quickFx','Effect menu','grid')+'</div>'+
+        '<footer class="re-foot"><div class="re-scrub">'+range('time','Effect playhead',frame,0,draft.frames)+'</div>'+
+        ((draft.quickEffect||0)>0?'<div class="fx-intensity-row"><span>'+esc(quickNames[draft.quickEffect]||'Effect')+'</span>'+range('quickMix','Quick FX intensity',qMix,0,100)+'<output id="val-quickMix">'+Math.round(qMix)+'%</output></div>':'')+
+        '<div class="re-options">'+btn('applyQuick','Apply Re-Effect','Re-Effect','red-action')+icon('quickFx','Effect information','info','slim')+'<i class="spacer"></i>'+btn('quickFx','Quick FX','Quick FX','red-action')+icon('quickFx','Effect menu','grid')+'</div>'+
         '<div class="quick-strip">'+btn('selectQuick:0','Clear effect','⊘','clear-quick')+'<div class="quick-scroller">'+chips+'</div>'+icon('quickFx','More effects','plus')+'</div></footer>';
 }
 function seekComposition(box,s,t){

@@ -50,7 +50,7 @@ function openSceneTool(name,newProject=null){
     const from=sourceAt(draft,0),to=sourceAt(draft,draft.frames);
     sessionTool={name,newProject,loaded:!isSourceTool(name),sourceFrames:draft.assetFrames||Math.max(1,from,to),
         from,to,start:draft.timeMap?.kind==='timing'?1:draft.timeMap?.start||1,end:draft.timeMap?.kind==='timing'?1:draft.timeMap?.end||1,
-        tab:'Custom Coloring',editing:false,durationMode:'Fixed',baseFrames:draft.frames,speed:1,
+        tab:'Geometry',editing:name==='transform',durationMode:'Fixed',baseFrames:draft.frames,speed:1,
         playOrder:draft.timeMap?.cycles>1?'Repeat':to<from?'Reverse':'Forward',mixMode:'Dissolve',amount:100,slot:draft.layers.length,selection:null};
     if(name==='velocity'||name==='timing'){
         const m=draft.timeMap;
@@ -63,7 +63,7 @@ function openSceneTool(name,newProject=null){
         const m=draft.timeMap;
         Object.assign(sessionTool,{baseFrames:m.baseFrames,durationMode:m.durationMode,playOrder:m.order,speed:m.chosenSpeed,from:m.originalFrom,to:m.originalTo});
     }
-    if(name==='transform')draft.adjust={angle:0,scale:100,saturation:100,flip:false,...draft.adjust};
+    if(name==='transform')draft.adjust={x:0,y:0,angle:0,scale:100,saturation:100,contrast:100,hue:0,flip:false,...draft.adjust};
     render();
     if(name==='importPhoto'||name==='importVideo')toolAction('toolPick');
     if(name==='record')startCameraPreview(sessionTool);
@@ -118,7 +118,7 @@ function mediaControls(){
     const t=sessionTool,photo=screen==='importPhoto',record=screen==='record';
     if(!t.loaded){
         if(record){
-            const effects=quickNames.map((name,i)=>btn('selectQuick:'+i,name,'<img src="'+asset('quick-'+i+'.jpg')+'" alt="">','quick-chip '+((draft.quickEffect||0)===i?'selected':''))).join('');
+            const effects=quickNames.map((name,i)=>btn('selectQuick:'+i,name,'<img src="'+asset('fx-girl-'+quickSlugs[i]+'.jpg')+'" alt="">','quick-chip '+((draft.quickEffect||0)===i?'selected':''))).join('');
             return '<div class="record-row">'+btn('toolPick','Record video','Rec New','record-new')+icon('quickFx','Effect menu','grid')+'</div><div class="quick-strip">'+btn('selectQuick:0','Clear effect','⊘','clear-quick')+'<div class="quick-scroller">'+effects+'</div>'+icon('quickFx','More effects','plus')+'</div>';
         }
         return '<div class="source-prompt">'+btn('toolPick',photo?'Choose Photo':'Choose Video',ic('folder')+(photo?'Choose Photo':'Choose Video'),'source-pick')+'</div>';
@@ -132,8 +132,8 @@ function mediaControls(){
 function transformPanel(){
     const t=sessionTool;
     const controls=t.tab==='Custom Coloring'?toolRange('hue','Hue',draft.adjust.hue||0,-180,180,'°')+toolRange('saturation','Saturation',draft.adjust.saturation,0,200,'%')+toolRange('contrast','Contrast',draft.adjust.contrast??100,0,200,'%'):
-        toolRange('scale','Scale',draft.adjust.scale,25,200,'%')+toolRange('angle','Rotate',draft.adjust.angle,-180,180,'°')+toolChoices('flip',['Original','Mirror'],draft.adjust.flip?'Mirror':'Original');
-    return toolTransport()+'<div class="effect-heading">'+btn('tool:effects',t.tab,esc(t.tab)+' '+ic('down'))+btn('tool:values',t.editing?'Done':'Edit')+'</div>'+(t.editing?'<div class="adjustments">'+controls+'</div>':'');
+        toolRange('x','Position X',draft.adjust.x||0,-100,100,'%')+toolRange('y','Position Y',draft.adjust.y||0,-100,100,'%')+toolRange('scale','Zoom / Scale',draft.adjust.scale,25,200,'%')+toolRange('angle','Rotate',draft.adjust.angle,-180,180,'°')+toolChoices('flip',['Original','Mirror'],draft.adjust.flip?'Mirror':'Original');
+    return toolTransport()+'<div class="effect-heading">'+btn('tool:effects',t.tab,esc(t.tab)+' '+ic('down'))+btn('tool:values',t.editing?'Hide Sliders':'Edit Sliders')+'</div>'+(t.editing?'<div class="adjustments">'+controls+'</div>':'');
 }
 function toolControls(){
     const t=sessionTool;

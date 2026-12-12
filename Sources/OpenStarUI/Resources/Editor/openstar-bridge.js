@@ -185,25 +185,24 @@
             const objs = catalog.objModels || [];
             const modes = catalog.renderModes || [];
             const box = document.createElement('div');
-            box.className = 'os-modal';
-            box.style.cssText = 'position:fixed;inset:calc(var(--top) + 12px) 10px calc(var(--bottom) + 12px);z-index:120;background:rgba(24,26,34,.97);color:#fff;border-radius:18px;border:1px solid rgba(255,255,255,.16);display:flex;flex-direction:column;overflow:hidden;font-family:-apple-system,system-ui,sans-serif;box-shadow:0 18px 46px rgba(0,0,0,.6)';
+            box.className = 'vs-sheet';
             box.innerHTML =
-                '<div style="display:flex;align-items:center;justify-content:space-between;padding:12px 14px;border-bottom:1px solid rgba(255,255,255,.12)">' +
-                '  <div style="font-weight:700;font-size:15px">OpenStar 3D Studio (Metal GPU)</div>' +
-                '  <button type="button" data-close style="background:rgba(255,255,255,.14);color:#fff;border:0;border-radius:10px;padding:6px 12px;font-weight:600">Done</button>' +
+                '<div class="vs-sheet-head">' +
+                '  <strong>3D Studio (Metal GPU)</strong>' +
+                '  <button type="button" data-close>Done</button>' +
                 '</div>' +
-                '<div style="display:flex;justify-content:center;align-items:center;padding:10px;background:radial-gradient(circle at 50% 40%, #2a314a, #101219);min-height:190px">' +
-                '  <img data-preview style="width:184px;height:184px;object-fit:contain" alt="3D Preview">' +
+                '<div style="display:flex;justify-content:center;align-items:center;padding:10px;background:#ececf0;border-bottom:1px solid #d9d9de;min-height:186px">' +
+                '  <img data-preview style="width:180px;height:180px;object-fit:contain" alt="3D Preview">' +
                 '</div>' +
-                '<div style="padding:8px 12px;display:grid;grid-template-columns:1fr 1fr;gap:6px;font-size:12px;border-bottom:1px solid rgba(255,255,255,.1)">' +
+                '<div style="padding:8px 12px;display:grid;grid-template-columns:1fr 1fr;gap:8px;font-size:12px;font-weight:600;background:#fff;border-bottom:1px solid #d9d9de">' +
                 '  <label>Yaw <input data-yaw type="range" min="-3.14" max="3.14" step="0.08" value="0.58" style="width:100%"></label>' +
                 '  <label>Pitch <input data-pitch type="range" min="-1.5" max="1.5" step="0.08" value="0.32" style="width:100%"></label>' +
                 '  <label>Zoom <input data-zoom type="range" min="0.55" max="1.65" step="0.05" value="1.0" style="width:100%"></label>' +
-                '  <label>Shader <select data-mode style="width:100%;background:#1e2230;color:#fff;border:1px solid rgba(255,255,255,.2);border-radius:6px;padding:3px">' +
+                '  <label>Shader <select data-mode style="width:100%;background:#f4f4f6;color:#1d1d1f;border:1px solid #d4d4d8;border-radius:7px;padding:4px">' +
                 modes.map(m => '<option value="' + m.id + '">' + m.name + '</option>').join('') +
                 '  </select></label>' +
                 '</div>' +
-                '<div data-grid style="flex:1;overflow:auto;padding:8px 12px;display:grid;grid-template-columns:1fr 1fr;gap:7px"></div>';
+                '<div data-grid class="vs-grid"></div>';
 
             let activeShape = 'cube';
             let activeOBJ = '';
@@ -257,9 +256,9 @@
             const allEntries = shapes.map(s => ({ id: s.id, name: s.name, cat: s.category, isOBJ: false }))
                 .concat(objs.map(o => ({ id: o.id, name: o.name, cat: o.category, isOBJ: true })));
             grid.innerHTML = allEntries.map(item =>
-                '<button type="button" data-id="' + item.id + '" data-obj="' + (item.isOBJ ? '1' : '0') + '" style="text-align:left;padding:9px 10px;border-radius:10px;border:1px solid rgba(255,255,255,.12);background:rgba(255,255,255,.06);color:#fff">' +
-                '<div style="font-size:12px;font-weight:600">' + item.name + '</div>' +
-                '<div style="font-size:10px;opacity:.65">' + item.cat + '</div></button>'
+                '<button type="button" class="vs-card" data-id="' + item.id + '" data-obj="' + (item.isOBJ ? '1' : '0') + '">' +
+                '<div style="font-size:12px;font-weight:650">' + item.name + '</div>' +
+                '<div style="font-size:10px;color:#666">' + item.cat + '</div></button>'
             ).join('');
 
             grid.addEventListener('click', ev => {
@@ -324,7 +323,8 @@
         clearTimeout(fxDebounceTimer);
         fxDebounceTimer = setTimeout(async () => {
             try {
-                const cacheKey = (lyr.media || lyr.color || 'layer') + '|' + metalID;
+                const mix = Math.max(0, Math.min(1, (lyr.fxMix ?? 100) / 100));
+                const cacheKey = (lyr.media || lyr.color || 'layer') + '|' + metalID + '|' + Math.round(mix * 20);
                 if (fxRenderCache.has(cacheKey)) {
                     lyr.osRenderedDataURL = fxRenderCache.get(cacheKey);
                     render();
@@ -338,10 +338,10 @@
                     dataURL = res?.dataURL || '';
                 } else if (metalID.startsWith('lut:') && imgB64) {
                     const lutID = metalID.slice(4);
-                    const res = await callOpenStar('applyBundledLUT', { imageBase64: imgB64, lutID, intensity: 1.0 });
+                    const res = await callOpenStar('applyBundledLUT', { imageBase64: imgB64, lutID, intensity: mix });
                     dataURL = res?.dataURL || '';
                 } else if (imgB64) {
-                    const res = await callOpenStar('renderMetalEffect', { imageBase64: imgB64, effectID: metalID, timeSeconds: (frame || 0) / 30.0 });
+                    const res = await callOpenStar('renderMetalEffect', { imageBase64: imgB64, effectID: metalID, timeSeconds: (frame || 0) / 30.0, mix });
                     dataURL = res?.dataURL || '';
                 }
                 if (dataURL && layer() === lyr && lyr.fx === fxName) {
@@ -368,21 +368,20 @@
             let audioEl = null;
 
             const box = document.createElement('div');
-            box.className = 'os-modal';
-            box.style.cssText = 'position:fixed;inset:calc(var(--top) + 12px) 10px calc(var(--bottom) + 12px);z-index:120;background:rgba(24,26,34,.97);color:#fff;border-radius:18px;border:1px solid rgba(255,255,255,.16);display:flex;flex-direction:column;overflow:hidden;font-family:-apple-system,system-ui,sans-serif;box-shadow:0 18px 46px rgba(0,0,0,.6)';
+            box.className = 'vs-sheet';
             box.innerHTML =
-                '<div style="display:flex;align-items:center;justify-content:space-between;padding:12px 14px;border-bottom:1px solid rgba(255,255,255,.12)">' +
-                '  <div style="font-weight:700;font-size:15px">OpenStar Media Packs (380+)</div>' +
-                '  <button type="button" data-close style="background:rgba(255,255,255,.14);color:#fff;border:0;border-radius:10px;padding:6px 12px;font-weight:600">Done</button>' +
+                '<div class="vs-sheet-head">' +
+                '  <strong>Media Packs (380+)</strong>' +
+                '  <button type="button" data-close>Done</button>' +
                 '</div>' +
-                '<div data-tabs style="display:flex;gap:6px;overflow-x:auto;padding:8px 12px;border-bottom:1px solid rgba(255,255,255,.1)">' +
-                kinds.map(([k, label]) => '<button type="button" data-kind="' + k + '" style="flex:0 0 auto;padding:6px 11px;border-radius:999px;border:0;background:rgba(255,255,255,.12);color:#fff;font-size:12px;font-weight:600">' + label + '</button>').join('') +
+                '<div data-tabs class="vs-tabs">' +
+                kinds.map(([k, label]) => '<button type="button" data-kind="' + k + '">' + label + '</button>').join('') +
                 '</div>' +
-                '<div data-preview-bar style="display:none;padding:10px 12px;background:rgba(0,0,0,.35);align-items:center;gap:10px;border-bottom:1px solid rgba(255,255,255,.1)">' +
-                '  <img data-thumb style="width:54px;height:54px;object-fit:contain;border-radius:8px;background:#111">' +
-                '  <div data-meta style="font-size:12px;flex:1"></div>' +
+                '<div data-preview-bar style="display:none;padding:9px 12px;background:#fff;align-items:center;gap:10px;border-bottom:1px solid #e2e2e7">' +
+                '  <img data-thumb style="width:52px;height:52px;object-fit:contain;border-radius:8px;background:#f0f0f4;border:1px solid #ddd">' +
+                '  <div data-meta style="font-size:12px;font-weight:600;flex:1"></div>' +
                 '</div>' +
-                '<div data-list style="flex:1;overflow:auto;padding:8px 12px;display:grid;grid-template-columns:1fr 1fr;gap:7px"></div>';
+                '<div data-list class="vs-grid"></div>';
 
             const listEl = box.querySelector('[data-list]');
             const previewBar = box.querySelector('[data-preview-bar]');
@@ -392,14 +391,14 @@
             async function loadTab(kind) {
                 activeKind = kind;
                 box.querySelectorAll('[data-kind]').forEach(b => {
-                    b.style.background = b.dataset.kind === kind ? '#ff3b7f' : 'rgba(255,255,255,.12)';
+                    b.classList.toggle('active', b.dataset.kind === kind);
                 });
                 const res = await callOpenStar('listAssetCatalog', { kind, limit: 120 });
                 const items = res.items || [];
                 listEl.innerHTML = items.map(item =>
-                    '<button type="button" data-asset-id="' + item.id + '" style="text-align:left;padding:9px 10px;border-radius:10px;border:1px solid rgba(255,255,255,.12);background:rgba(255,255,255,.06);color:#fff">' +
-                    '<div style="font-size:12px;font-weight:600">' + item.name + '</div>' +
-                    '<div style="font-size:10px;opacity:.65">' + item.category + ' · ' + Math.max(1, Math.round((item.bytes || 0) / 1024)) + ' KB</div></button>'
+                    '<button type="button" class="vs-card" data-asset-id="' + item.id + '">' +
+                    '<div style="font-size:12px;font-weight:650">' + item.name + '</div>' +
+                    '<div style="font-size:10px;color:#666">' + item.category + ' · ' + Math.max(1, Math.round((item.bytes || 0) / 1024)) + ' KB</div></button>'
                 ).join('');
             }
 
@@ -492,6 +491,137 @@
         }
     }
 
+    const OS_PREFS_KEY = 'openstar.ui.prefs.v1';
+    function loadPrefs() {
+        try { return Object.assign({ accent: '#af126f', resolution: '1080p', fps: 30, giphyKey: '' }, JSON.parse(localStorage.getItem(OS_PREFS_KEY) || '{}')); }
+        catch { return { accent: '#af126f', resolution: '1080p', fps: 30, giphyKey: '' }; }
+    }
+    function applyPrefs(prefs) {
+        document.documentElement.style.setProperty('--ink', prefs.accent || '#af126f');
+        if (typeof device !== 'undefined' && device) device.style.setProperty('--ink', prefs.accent || '#af126f');
+        try { localStorage.setItem(OS_PREFS_KEY, JSON.stringify(prefs)); } catch (_) {}
+    }
+    applyPrefs(loadPrefs());
+
+    window.addEventListener('openstar:fxMix', () => {
+        if (typeof layer === 'function' && layer()?.fx) triggerLiveMetalLayerEffect(layer().fx);
+    });
+
+    async function openGiphyPicker() {
+        try {
+            const prefs = loadPrefs();
+            let stickersOnly = false;
+            const box = document.createElement('div');
+            box.className = 'vs-sheet';
+            box.innerHTML =
+                '<div class="vs-sheet-head"><strong>GIPHY GIFs & Stickers</strong><button type="button" data-close>Done</button></div>' +
+                '<div style="padding:8px 12px;background:#fff;border-bottom:1px solid #e2e2e7;display:flex;gap:6px">' +
+                '  <input data-q type="search" placeholder="Search GIPHY..." style="flex:1;padding:8px 10px;border-radius:8px;border:1px solid #d4d4d8;font-size:14px">' +
+                '  <button type="button" data-go style="padding:8px 12px;border-radius:8px;border:0;background:var(--ink,#af126f);color:#fff;font-weight:650">Go</button>' +
+                '</div>' +
+                '<div class="vs-tabs">' +
+                '  <button type="button" data-mode="gifs" class="active">GIFs</button>' +
+                '  <button type="button" data-mode="stickers">Stickers</button>' +
+                '  <button type="button" data-mode="bundled">Bundled Clips (16)</button>' +
+                '</div>' +
+                '<div data-grid class="vs-grid"></div>';
+            const qEl = box.querySelector('[data-q]');
+            const grid = box.querySelector('[data-grid]');
+
+            async function runSearch(forceBundled = false) {
+                grid.innerHTML = '<div style="grid-column:1/-1;text-align:center;padding:24px;color:#666;font-size:13px">Loading…</div>';
+                if (forceBundled) {
+                    const res = await callOpenStar('listAssetCatalog', { kind: 'clip', query: qEl.value.trim(), limit: 30 });
+                    const items = res.items || [];
+                    grid.innerHTML = items.map(it =>
+                        '<button type="button" class="vs-card" data-bundled="' + it.id + '"><div style="font-size:12px;font-weight:650">' + it.name + '</div><div style="font-size:10px;color:#666">Bundled Animated GIF</div></button>'
+                    ).join('');
+                    return;
+                }
+                const res = await callOpenStar('searchGiphy', { query: qEl.value.trim(), stickers: stickersOnly, limit: 24, apiKey: prefs.giphyKey || '' });
+                const items = res.items || [];
+                grid.innerHTML = items.map(it => it.isBundled
+                    ? '<button type="button" class="vs-card" data-bundled="' + it.assetID + '"><div style="font-size:12px;font-weight:650">' + it.title + '</div><div style="font-size:10px;color:#666">Offline Bundled GIF</div></button>'
+                    : '<button type="button" class="vs-card" data-url="' + it.fullURL + '" data-title="' + (it.title || 'GIF') + '" style="padding:4px;overflow:hidden"><img src="' + it.thumbURL + '" style="width:100%;height:92px;object-fit:cover;border-radius:6px;display:block" alt=""></button>'
+                ).join('');
+            }
+
+            box.querySelector('[data-go]').addEventListener('click', () => runSearch(false));
+            qEl.addEventListener('keydown', e => { if (e.key === 'Enter') runSearch(false); });
+            box.querySelectorAll('[data-mode]').forEach(b => b.addEventListener('click', () => {
+                box.querySelectorAll('[data-mode]').forEach(x => x.classList.remove('active'));
+                b.classList.add('active');
+                if (b.dataset.mode === 'bundled') { runSearch(true); }
+                else { stickersOnly = b.dataset.mode === 'stickers'; runSearch(false); }
+            }));
+            grid.addEventListener('click', async ev => {
+                const btn = ev.target.closest('button');
+                if (!btn) return;
+                try {
+                    let dataURL = '';
+                    let title = btn.dataset.title || 'GIF';
+                    if (btn.dataset.bundled) {
+                        const loaded = await callOpenStar('loadAssetData', { assetID: btn.dataset.bundled });
+                        dataURL = loaded.dataURL;
+                        title = loaded.name;
+                    } else if (btn.dataset.url) {
+                        const dl = await callOpenStar('downloadGiphyGIF', { url: btn.dataset.url });
+                        dataURL = dl.dataURL;
+                    }
+                    if (dataURL && typeof draft !== 'undefined' && draft) {
+                        colorLayer('photo', { title, osRenderedDataURL: dataURL });
+                        notice('Added ' + title + ' to Layer ' + (li + 1));
+                        box.remove();
+                    }
+                } catch (e) { notice(e.message || 'Could not load GIF'); }
+            });
+            box.querySelector('[data-close]').addEventListener('click', () => box.remove());
+            document.body.appendChild(box);
+            await runSearch(false);
+        } catch (err) {
+            message('GIPHY', err.message || 'Unable to open GIPHY.');
+        }
+    }
+
+    function openVideoStarSettings() {
+        const prefs = loadPrefs();
+        const accents = [['#af126f', 'Classic Pink'], ['#e11d48', 'Neon Rose'], ['#007aff', 'Electric Blue'], ['#7c3aed', 'Cyber Purple'], ['#111827', 'Graphite']];
+        const box = document.createElement('div');
+        box.className = 'vs-sheet';
+        box.innerHTML =
+            '<div class="vs-sheet-head"><strong>Video Star Settings</strong><button type="button" data-close>Done</button></div>' +
+            '<div style="flex:1;overflow:auto">' +
+            '  <div class="vs-setting-row"><span>Accent Theme</span><div style="display:flex;gap:6px">' +
+            accents.map(([hex, name]) => '<button type="button" data-accent="' + hex + '" title="' + name + '" style="width:24px;height:24px;border-radius:50%;background:' + hex + ';border:' + (prefs.accent === hex ? '2.5px solid #000' : '1px solid #ccc') + '"></button>').join('') +
+            '  </div></div>' +
+            '  <div class="vs-setting-row"><span>Preview Audio</span><button type="button" data-toggle-audio style="padding:5px 12px;border-radius:7px;border:1px solid #ccc;font-weight:650">' + (muted ? 'Off' : 'On') + '</button></div>' +
+            '  <div class="vs-setting-row"><span>Transparency Grid</span><button type="button" data-toggle-grid style="padding:5px 12px;border-radius:7px;border:1px solid #ccc;font-weight:650">' + (grid ? 'On' : 'Off') + '</button></div>' +
+            '  <div class="vs-setting-row"><span>Export Resolution</span><select data-res style="padding:5px 8px;border-radius:7px;border:1px solid #ccc">' +
+            ['720p', '1080p', '4K'].map(r => '<option value="' + r + '"' + (prefs.resolution === r ? ' selected' : '') + '>' + r + '</option>').join('') +
+            '  </select></div>' +
+            '  <div class="vs-setting-row"><span>Default Frame Rate</span><select data-fps style="padding:5px 8px;border-radius:7px;border:1px solid #ccc">' +
+            [24, 30, 60].map(f => '<option value="' + f + '"' + (Number(prefs.fps) === f ? ' selected' : '') + '>' + f + ' fps</option>').join('') +
+            '  </select></div>' +
+            '  <div class="vs-setting-row" style="flex-direction:column;align-items:stretch;gap:6px"><span>GIPHY API Key (optional)</span><input data-giphy-key type="text" value="' + (prefs.giphyKey || '') + '" placeholder="Uses default key if blank" style="padding:7px 9px;border-radius:7px;border:1px solid #ccc;font-size:13px"></div>' +
+            '  <div class="vs-setting-row"><button type="button" data-engine style="color:var(--ink,#af126f);font-weight:650">Engine & FFmpeg Status</button><button type="button" data-purge style="color:#d93025;font-weight:650">Clear GPU Cache</button></div>' +
+            '</div>';
+        box.querySelectorAll('[data-accent]').forEach(b => b.addEventListener('click', () => {
+            prefs.accent = b.dataset.accent;
+            applyPrefs(prefs);
+            box.remove();
+            openVideoStarSettings();
+        }));
+        box.querySelector('[data-toggle-audio]').addEventListener('click', e => { muted = !muted; e.target.textContent = muted ? 'Off' : 'On'; });
+        box.querySelector('[data-toggle-grid]').addEventListener('click', e => { grid = !grid; e.target.textContent = grid ? 'On' : 'Off'; render(); });
+        box.querySelector('[data-res]').addEventListener('change', e => { prefs.resolution = e.target.value; applyPrefs(prefs); });
+        box.querySelector('[data-fps]').addEventListener('change', e => { prefs.fps = Number(e.target.value); applyPrefs(prefs); });
+        box.querySelector('[data-giphy-key]').addEventListener('change', e => { prefs.giphyKey = e.target.value.trim(); applyPrefs(prefs); });
+        box.querySelector('[data-engine]').addEventListener('click', () => { box.remove(); showEngineStatus(); });
+        box.querySelector('[data-purge]').addEventListener('click', () => { callOpenStar('purgeCaches').then(() => notice('Cleared Metal GPU cache')).catch(() => {}); });
+        box.querySelector('[data-close]').addEventListener('click', () => box.remove());
+        document.body.appendChild(box);
+    }
+
     // Wrap global action() cleanly to extend menus with OpenStar native features
     const originalAction = window.action;
     if (typeof originalAction === 'function') {
@@ -518,7 +648,8 @@
             }
             if (cmd === 'source' && nativeHandler()) {
                 if (arg === 'Stickers' || arg === 'Overlay' || arg === 'Zaps!') { clearPanel(); return openAssetPacksModal('sticker'); }
-                if (arg === 'Particles' || arg === 'GIF') { clearPanel(); return openAssetPacksModal('clip'); }
+                if (arg === 'Particles') { clearPanel(); return openAssetPacksModal('clip'); }
+                if (arg === 'GIF') { clearPanel(); return openGiphyPicker(); }
                 if (arg === '3D Object') { clearPanel(); return open3DStudioModal(); }
                 if (arg === 'Animated Text') { clearPanel(); return openAssetPacksModal('font'); }
             }
@@ -572,17 +703,7 @@
                     return;
                 }
                 if (cmd === 'settings') {
-                    const p = project();
-                    menu([
-                        ['mute', 'Preview Audio ' + (muted ? 'Off' : 'On')],
-                        ['rename', 'Rename Project', !p],
-                        ['restoreProject', 'Import Project'],
-                        ['osStudio3D', '3D Objects & Camera'],
-                        ['osAssetPacks', 'Media Packs (380+ Assets)'],
-                        ['osEngineInfo', 'OpenStar Engine Status'],
-                        ['osPurgeCaches', 'Clear Metal GPU Cache']
-                    ], 'left:8px;bottom:calc(var(--bottom) + 50px)', 'Settings');
-                    return;
+                    return openVideoStarSettings();
                 }
             }
 
