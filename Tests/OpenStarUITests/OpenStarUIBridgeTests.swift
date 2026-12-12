@@ -39,8 +39,10 @@ final class OpenStarUIBridgeTests: XCTestCase {
     func testBridgeLiveMetalGPUEffectRender() async throws {
         let bridge = try OpenStarWebBridge()
 
-        // Create a solid 64x64 JPEG input frame
-        let renderer = UIGraphicsImageRenderer(size: CGSize(width: 64, height: 64))
+        // Create a solid 64x64 pixel (@1x) JPEG input frame
+        let format = UIGraphicsImageRendererFormat.default()
+        format.scale = 1.0
+        let renderer = UIGraphicsImageRenderer(size: CGSize(width: 64, height: 64), format: format)
         let img = renderer.image { ctx in
             UIColor(red: 0.2, green: 0.4, blue: 0.85, alpha: 1.0).setFill()
             ctx.fill(CGRect(x: 0, y: 0, width: 64, height: 64))
