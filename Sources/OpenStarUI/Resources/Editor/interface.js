@@ -133,12 +133,14 @@ function positionPopover(cls) {
         const cx=(anchor.left+anchor.width/2-base.left)/viewScale, cy=(anchor.top+anchor.height/2-base.top)/viewScale;
         const side=!!lastControl.closest('.rail'),w=el.offsetWidth,h=el.offsetHeight;
         let x,y,edge;
-        if(side){x=(anchor.right-base.left)/viewScale+12;y=clamp(cy-122,parseFloat(getComputedStyle(device).getPropertyValue('--top')),device.clientHeight-h-10);edge='left';}
+        const topSafe=parseFloat(getComputedStyle(device).getPropertyValue('--top'))||44;
+        const botSafe=parseFloat(getComputedStyle(device).getPropertyValue('--bottom'))||24;
+        if(side){x=(anchor.right-base.left)/viewScale+12;y=clamp(cy-122,topSafe,device.clientHeight-h-botSafe);edge='left';}
         else{
             x=clamp(cx-w/2,8,device.clientWidth-w-8);
             const above=cy>device.clientHeight*.45;
             y=above?(anchor.top-base.top)/viewScale-h-(el.querySelector('.original-new,[data-a="shareDelete"],[data-a="black"]')?10:7):(anchor.bottom-base.top)/viewScale+7;
-            y=clamp(y,8,device.clientHeight-h-8);edge=above?'bottom':'top';
+            y=clamp(y,topSafe,device.clientHeight-h-botSafe);edge=above?'bottom':'top';
         }
         Object.assign(el.style,{inset:'auto',left:x+'px',top:y+'px',transform:'none'});
         const tip=document.createElement('i');tip.className='popover-pointer '+edge;
@@ -171,13 +173,14 @@ function setCurve(curve){
     if(!key){key={frame:0,pose:{...poseAt(l,0)}};l.keys.unshift(key);}
     key.curve=curve;clearPanel();render();
 }
-const quickNames=['Original','Monochrome','Violet','Negative','Contrast','Fade'];
-const quickFilters=['none','grayscale(1)','sepia(.9) hue-rotate(235deg) saturate(3)','invert(1) grayscale(.6)','grayscale(1) contrast(1.4)','saturate(.6) contrast(.8) brightness(1.12)'];
+const quickNames=['Original','Glow','RGB Split','VHS Tape','CRT','Glitch','Noir B&W','Violet','Negative','Contrast','Fade','Teal & Orange','Cyberpunk','Golden Hour','Duotone','Thermal'];
+const quickSlugs=['original','glow','rgb_split','vhs','crt','glitch','noir','violet','invert','contrast','fade','teal_orange','cyberpunk','golden_hour','duotone','thermal'];
+const quickFilters=['none','brightness(1.16) contrast(1.08) saturate(1.25)','contrast(1.18) saturate(1.35)','contrast(1.12) saturate(.88) sepia(.16)','contrast(1.2) saturate(1.15)','contrast(1.3) hue-rotate(25deg)','grayscale(1) contrast(1.45)','sepia(.8) hue-rotate(235deg) saturate(2.8)','invert(1)','contrast(1.55) saturate(1.15)','saturate(.65) contrast(.84) brightness(1.12)','contrast(1.14) saturate(1.25) sepia(.18) hue-rotate(-10deg)','contrast(1.22) saturate(1.55) hue-rotate(280deg)','sepia(.32) saturate(1.35) brightness(1.06)','grayscale(1) sepia(1) hue-rotate(155deg) saturate(2.8)','invert(1) hue-rotate(180deg) saturate(2.4)'];
 function quickFilter(i){return quickFilters[i]||'none';}
 function openReEffect(){if(!scene())return;pause();draft=copy(scene());screen='reEffect';previewRate=1;frame=0;clearPanel();render();}
 function quickFxPanel(){menu(quickNames.map((name,i)=>['selectQuick:'+i,name]),'right:7px;bottom:calc(var(--bottom) + 102px)','Quick FX');}
 function reEffectView(){
-    const chips=quickNames.map((n,i)=>btn('selectQuick:'+i,n,'<img src="'+asset('quick-'+i+'.jpg')+'" alt="">','quick-chip '+((draft.quickEffect||0)===i?'selected':''))).join('');
+    const chips=quickNames.map((n,i)=>btn('selectQuick:'+i,n,'<img src="'+asset('fx-girl-'+quickSlugs[i]+'.jpg')+'" alt="">','quick-chip '+((draft.quickEffect||0)===i?'selected':''))).join('');
     return '<div class="re-head">'+icon('quickFx','Choose effect','grid')+btn('speedQuick','Playback speed',previewRate+'x','quick-speed')+'<i class="spacer"></i>'+icon('cancelLayers','Close Re-Effect','x')+'</div>'+
         '<div class="scene-stage re-stage"><div class="media">'+composition(draft,frame)+'</div>'+btn('play',playing?'Pause preview':'Play preview',playing?'':ic('play'),'quick-play')+'</div>'+
         '<footer class="re-foot"><div class="re-scrub">'+range('time','Effect playhead',frame,0,draft.frames)+'</div><div class="re-options">'+btn('applyQuick','Apply Re-Effect','Re-Effect','red-action')+icon('quickFx','Effect information','info','slim')+'<i class="spacer"></i>'+btn('quickFx','Quick FX','Quick FX','red-action')+icon('quickFx','Effect menu','grid')+'</div>'+
@@ -192,7 +195,7 @@ function seekComposition(box,s,t){
         const seek=()=>{if(Number.isFinite(v.duration))v.currentTime=clamp(sourceFrame/projectFPS(),0,v.duration);};
         if(v.readyState)seek();else v.onloadedmetadata=seek;
     });
-    box.querySelectorAll('[data-material]').forEach(el=>{const l=s.layers[+el.dataset.material];if(l&&!isVolume(l))el.style.cssText=layerStyle(l,poseAt(l,t),s);});
+    box.querySelectorAll('[data-material]').forEach(el=>{const l=s.layers[+el.dataset.material];if(l&&!isVolume(l))el.style.cssText=layerStyle(l,effectivePoseAt(s,l,t),s);});
     updateVolumes(s,t,box); updateMaskedLayers(box,s,t);
 }
 function initializeInterface(){
@@ -217,7 +220,10 @@ function initializeInterface(){
 }
 
 function layerContent(l) {
-    const content = l.kind === 'text' ? '<span style="font-size:32px;font-weight:650;color:'+l.color+'">'+esc(l.text)+'</span>' : mediaHTML(l);
+    if (l.kind === 'null') return '';
+    if (l.osRenderedDataURL) return '<img class="cover" src="'+l.osRenderedDataURL+'" alt="" draggable="false" style="object-fit:contain">';
+    const fontCss = l.fontFamily ? 'font-family:'+esc(l.fontFamily)+';' : '';
+    const content = l.kind === 'text' ? '<span style="font-size:32px;font-weight:700;'+fontCss+'color:'+l.color+'">'+esc(l.text)+'</span>' : mediaHTML(l);
     if (!l.tilePattern || l.kind === 'color') return content;
     const cells = Array.from({length:9}, (_,i) => {
         const x = (l.tilePattern === 2 || l.tilePattern === 4) && i % 3 === 1 ? -1 : 1;

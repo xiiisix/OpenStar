@@ -207,12 +207,19 @@
 
             let activeShape = 'cube';
             let activeOBJ = '';
+            let last3DDataURL = '';
             const preview = box.querySelector('[data-preview]');
             const yawEl = box.querySelector('[data-yaw]');
             const pitchEl = box.querySelector('[data-pitch]');
             const zoomEl = box.querySelector('[data-zoom]');
             const modeEl = box.querySelector('[data-mode]');
             const grid = box.querySelector('[data-grid]');
+
+            const applyBtn = document.createElement('button');
+            applyBtn.type = 'button';
+            applyBtn.textContent = 'Apply to Layer';
+            applyBtn.style.cssText = 'margin:8px 12px 0;padding:10px;border:0;border-radius:10px;background:#ff3b7f;color:#fff;font-weight:700;font-size:13px';
+            box.insertBefore(applyBtn, grid);
 
             async function refresh3D() {
                 const payload = {
@@ -222,19 +229,30 @@
                     rotY: parseFloat(yawEl.value),
                     zoom: parseFloat(zoomEl.value),
                     renderMode: parseInt(modeEl.value, 10) || 0,
-                    width: 280,
-                    height: 280
+                    width: 320,
+                    height: 320
                 };
                 try {
-                    const srcCanvas = document.querySelector('canvas');
-                    if (srcCanvas && srcCanvas.width > 0) {
-                        const dataUrl = srcCanvas.toDataURL('image/jpeg', 0.78);
-                        payload.imageBase64 = dataUrl.split(',')[1] || '';
-                    }
+                    const srcB64 = await captureLayerBase64();
+                    if (srcB64) payload.imageBase64 = srcB64;
                 } catch (_) {}
                 const res = await callOpenStar('render3DObject', payload);
-                if (res && res.dataURL) preview.src = res.dataURL;
+                if (res && res.dataURL) {
+                    last3DDataURL = res.dataURL;
+                    preview.src = res.dataURL;
+                }
             }
+
+            applyBtn.addEventListener('click', () => {
+                if (!last3DDataURL) return;
+                if (typeof draft !== 'undefined' && draft) {
+                    colorLayer('photo', { title: '3D ' + (activeShape || activeOBJ), osRenderedDataURL: last3DDataURL, fx: '3D ' + (activeShape || 'Object') });
+                    draft.threeD = true;
+                    render();
+                    notice('Applied 3D Object to Layer ' + (li + 1));
+                }
+                box.remove();
+            });
 
             const allEntries = shapes.map(s => ({ id: s.id, name: s.name, cat: s.category, isOBJ: false }))
                 .concat(objs.map(o => ({ id: o.id, name: o.name, cat: o.category, isOBJ: true })));
@@ -260,7 +278,83 @@
         }
     }
 
-    async function openAssetPacksModal() {
+    async function captureLayerBase64() {
+        try {
+            const l = (typeof layer === 'function') ? layer() : null;
+            const mediaId = l?.media || (typeof scene === 'function' ? scene()?.media : null);
+            const url = mediaId && typeof mediaURLs !== 'undefined' ? mediaURLs.get(mediaId) : null;
+            if (url) {
+                const img = await new Promise((ok, no) => {
+                    const el = new Image();
+                    el.crossOrigin = 'anonymous';
+                    el.onload = () => ok(el);
+                    el.onerror = no;
+                    el.src = url;
+                }).catch(() => null);
+                if (img && img.naturalWidth > 0) {
+                    const c = document.createElement('canvas');
+                    const sc = Math.min(1, 320 / Math.max(img.naturalWidth, img.naturalHeight));
+                    c.width = Math.max(32, Math.round(img.naturalWidth * sc));
+                    c.height = Math.max(32, Math.round(img.naturalHeight * sc));
+                    c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+                    return c.toDataURL('image/jpeg', 0.82).split(',')[1] || '';
+                }
+            }
+            if (typeof paintFrame === 'function' && (draft || scene())) {
+                const c = await paintFrame(draft || scene(), frame || 0);
+                if (c && c.width > 0) return c.toDataURL('image/jpeg', 0.8).split(',')[1] || '';
+            }
+        } catch (_) {}
+        return '';
+    }
+
+    const fxRenderCache = new Map();
+    let fxDebounceTimer = null;
+
+    function triggerLiveMetalLayerEffect(fxName) {
+        if (!nativeHandler() || !layer()) return;
+        const entry = (typeof effects !== 'undefined') ? effects.find(e => e[0] === fxName) : null;
+        const metalID = entry?.[2] || '';
+        const lyr = layer();
+        if (!fxName || !metalID) {
+            delete lyr.osRenderedDataURL;
+            render();
+            return;
+        }
+        clearTimeout(fxDebounceTimer);
+        fxDebounceTimer = setTimeout(async () => {
+            try {
+                const cacheKey = (lyr.media || lyr.color || 'layer') + '|' + metalID;
+                if (fxRenderCache.has(cacheKey)) {
+                    lyr.osRenderedDataURL = fxRenderCache.get(cacheKey);
+                    render();
+                    return;
+                }
+                const imgB64 = await captureLayerBase64();
+                let dataURL = '';
+                if (metalID.startsWith('3d:')) {
+                    const shape = metalID.slice(3);
+                    const res = await callOpenStar('render3DObject', { shape, imageBase64: imgB64, width: 320, height: 320 });
+                    dataURL = res?.dataURL || '';
+                } else if (metalID.startsWith('lut:') && imgB64) {
+                    const lutID = metalID.slice(4);
+                    const res = await callOpenStar('applyBundledLUT', { imageBase64: imgB64, lutID, intensity: 1.0 });
+                    dataURL = res?.dataURL || '';
+                } else if (imgB64) {
+                    const res = await callOpenStar('renderMetalEffect', { imageBase64: imgB64, effectID: metalID, timeSeconds: (frame || 0) / 30.0 });
+                    dataURL = res?.dataURL || '';
+                }
+                if (dataURL && layer() === lyr && lyr.fx === fxName) {
+                    if (fxRenderCache.size > 40) fxRenderCache.delete(fxRenderCache.keys().next().value);
+                    fxRenderCache.set(cacheKey, dataURL);
+                    lyr.osRenderedDataURL = dataURL;
+                    render();
+                }
+            } catch (_) {}
+        }, 90);
+    }
+
+    async function openAssetPacksModal(initialKind = 'sticker') {
         try {
             const kinds = [
                 ['sticker', 'Stickers'],
@@ -338,12 +432,46 @@
                     if (loaded.mimeType && loaded.mimeType.startsWith('image/')) {
                         thumb.style.display = 'block';
                         thumb.src = loaded.dataURL;
+                        if (typeof draft !== 'undefined' && draft && (activeKind === 'sticker' || activeKind === 'clip' || activeKind === 'matte')) {
+                            colorLayer('photo', { title: loaded.name, osRenderedDataURL: loaded.dataURL });
+                            notice('Added ' + loaded.name + ' to Layer ' + (li + 1));
+                            box.remove();
+                        }
                     } else if (loaded.mimeType === 'audio/wav') {
                         thumb.style.display = 'none';
                         if (audioEl) audioEl.pause();
                         audioEl = new Audio(loaded.dataURL);
                         audioEl.play().catch(() => {});
-                        notice('Playing SFX: ' + loaded.name);
+                        if (typeof scene === 'function' && scene() && typeof storeMedia === 'function') {
+                            const wavBlob = await (await fetch(loaded.dataURL)).blob();
+                            const mid = uid();
+                            await storeMedia(mid, wavBlob);
+                            scene().audio = mid;
+                            muted = false;
+                            persist();
+                            notice('Attached SFX: ' + loaded.name);
+                        } else {
+                            notice('Playing SFX: ' + loaded.name);
+                        }
+                    } else if (loaded.mimeType === 'font/ttf') {
+                        thumb.style.display = 'none';
+                        const fam = 'OSFont_' + loaded.id.replace(/[^a-z0-9]/gi, '_');
+                        if (!document.getElementById('style_' + fam)) {
+                            const st = document.createElement('style');
+                            st.id = 'style_' + fam;
+                            st.textContent = '@font-face{font-family:"' + fam + '";src:url(' + loaded.dataURL + ') format("truetype")}';
+                            document.head.appendChild(st);
+                        }
+                        if (typeof draft !== 'undefined' && draft) {
+                            if (layer()?.kind === 'text') {
+                                layer().fontFamily = '"' + fam + '"';
+                                render();
+                            } else {
+                                colorLayer('text', { text: loaded.name, color: '#ffffff', fontFamily: '"' + fam + '"' });
+                            }
+                            notice('Applied font: ' + loaded.name);
+                            box.remove();
+                        }
                     } else {
                         thumb.style.display = 'none';
                         notice('Loaded ' + loaded.name);
@@ -358,7 +486,7 @@
                 box.remove();
             });
             document.body.appendChild(box);
-            await loadTab('sticker');
+            await loadTab(initialKind || 'sticker');
         } catch (err) {
             message('OpenStar Media Packs', err.message || 'Unable to load asset packs.');
         }
@@ -381,7 +509,30 @@
             }
             if (cmd === 'osTemplates') return openTemplatesBrowser();
             if (cmd === 'osStudio3D') return open3DStudioModal();
-            if (cmd === 'osAssetPacks') return openAssetPacksModal();
+            if (cmd === 'osAssetPacks') return openAssetPacksModal(arg || 'sticker');
+            if (cmd === 'clearFx' && layer()) { delete layer().osRenderedDataURL; }
+            if (cmd === 'fx') {
+                const res = originalAction(a);
+                triggerLiveMetalLayerEffect(layer()?.fx || '');
+                return res;
+            }
+            if (cmd === 'source' && nativeHandler()) {
+                if (arg === 'Stickers' || arg === 'Overlay' || arg === 'Zaps!') { clearPanel(); return openAssetPacksModal('sticker'); }
+                if (arg === 'Particles' || arg === 'GIF') { clearPanel(); return openAssetPacksModal('clip'); }
+                if (arg === '3D Object') { clearPanel(); return open3DStudioModal(); }
+                if (arg === 'Animated Text') { clearPanel(); return openAssetPacksModal('font'); }
+            }
+            if (cmd === 'audio' && nativeHandler()) {
+                if (screen === 'home') openScene();
+                if (!scene()) { message('Audio', 'Add a scene first.'); return; }
+                menu([
+                    ['osAssetPacks:sfx', 'Studio SFX Pack (60 Sounds)'],
+                    ['importAudio', 'Import Audio File'],
+                    ['mute', muted ? 'Unmute Preview' : 'Mute Preview'],
+                    ['removeAudio', 'Remove Audio', !scene().audio]
+                ], 'left:8px;bottom:calc(var(--bottom) + 50px)', 'Audio & SFX');
+                return;
+            }
             if (cmd === 'osExportTplQR') {
                 return callOpenStar('exportTemplateQR', { templateID: arg })
                     .then(card => deliver(base64ToBlob(card.pngBase64, 'image/png'), arg.replace(/\./g, '_') + '_QR.png'))
