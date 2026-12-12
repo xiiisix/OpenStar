@@ -187,7 +187,7 @@ let package = Package(
             name: "OpenStarAssets",
             dependencies: [],
             resources: [
-                .copy("Resources")
+                .copy("Resources/Pack")
             ],
             swiftSettings: [
                 .swiftLanguageMode(.v6),

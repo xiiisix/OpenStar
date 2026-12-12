@@ -77,7 +77,7 @@ public enum OpenStarAssetCatalog: Sendable {
     public static var resourceBundle: Bundle { Bundle.module }
 
     private static let manifest: RawAssetManifest = {
-        guard let url = Bundle.module.url(forResource: "manifest", withExtension: "json", subdirectory: "Resources")
+        guard let url = Bundle.module.url(forResource: "manifest", withExtension: "json", subdirectory: "Pack")
             ?? Bundle.module.url(forResource: "manifest", withExtension: "json"),
               let data = try? Data(contentsOf: url),
               let decoded = try? JSONDecoder().decode(RawAssetManifest.self, from: data) else {
@@ -148,7 +148,7 @@ public enum OpenStarAssetCatalog: Sendable {
         let ext = file.pathExtension
         let base = file.deletingPathExtension
 
-        if let u = Bundle.module.url(forResource: base, withExtension: ext, subdirectory: "Resources/\(dir)") {
+        if let u = Bundle.module.url(forResource: base, withExtension: ext, subdirectory: "Pack/\(dir)") {
             return u
         }
         if let u = Bundle.module.url(forResource: base, withExtension: ext, subdirectory: dir) {
