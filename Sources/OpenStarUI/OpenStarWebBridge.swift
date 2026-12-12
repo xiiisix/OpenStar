@@ -513,7 +513,7 @@ public final class OpenStarWebBridge: @unchecked Sendable {
             _ = try renderStack.effectPipeline.lutCache.register(assetID: tempAssetID, lut: parsedLUT)
             var lutEffect = EffectCatalog.makeInstance(of: .lut3DImporter)
             lutEffect.parameters["lutAsset"] = AnimatableProperty(baseValue: .lutReference(tempAssetID))
-            lutEffect.parameters["intensity"] = AnimatableProperty(baseValue: .scalar(intensity))
+            lutEffect.parameters["intensity"] = AnimatableProperty(baseValue: .float(intensity))
             return try renderCustomEffectsPreview(
                 imageData: rawImageData,
                 effects: [lutEffect],
