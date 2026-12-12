@@ -122,4 +122,51 @@ final class OpenStarUIBridgeTests: XCTestCase {
         let purged = try await bridge.handleCommand("purgeCaches", payload: [:])
         XCTAssertEqual(purged["purged"] as? Bool, true)
     }
+
+    func testBridge3DStudioAndAssetPacksAndBundledLUTOnMetalGPU() async throws {
+        let bridge = try OpenStarWebBridge()
+
+        let list3D = try await bridge.handleCommand("list3DShapes", payload: [:])
+        let shapes = try XCTUnwrap(list3D["shapes"] as? [[String: Any]])
+        XCTAssertEqual(shapes.count, 24)
+
+        let rendered3D = try await bridge.handleCommand("render3DObject", payload: [
+            "shape": "heart3D",
+            "renderMode": 3,
+            "width": 128,
+            "height": 128
+        ])
+        XCTAssertTrue((rendered3D["dataURL"] as? String)?.hasPrefix("data:image/png;base64,") == true)
+        XCTAssertGreaterThan(rendered3D["triangleCount"] as? Int ?? 0, 20)
+
+        let stickers = try await bridge.handleCommand("listAssetCatalog", payload: ["kind": "sticker", "limit": 200])
+        let stickerItems = try XCTUnwrap(stickers["items"] as? [[String: Any]])
+        XCTAssertEqual(stickerItems.count, 200)
+
+        let firstStickerID = try XCTUnwrap(stickerItems.first?["id"] as? String)
+        let loaded = try await bridge.handleCommand("loadAssetData", payload: ["assetID": firstStickerID])
+        XCTAssertTrue((loaded["dataURL"] as? String)?.hasPrefix("data:image/png;base64,") == true)
+
+        // Apply bundled .cube 3D LUT on Metal GPU
+        let format = UIGraphicsImageRendererFormat.default()
+        format.scale = 1.0
+        let img = UIGraphicsImageRenderer(size: CGSize(width: 64, height: 64), format: format).image { ctx in
+            UIColor(red: 0.75, green: 0.35, blue: 0.25, alpha: 1.0).setFill()
+            ctx.fill(CGRect(x: 0, y: 0, width: 64, height: 64))
+        }
+        let jpeg = try XCTUnwrap(img.jpegData(compressionQuality: 0.9))
+        let luts = try await bridge.handleCommand("listAssetCatalog", payload: ["kind": "lut", "limit": 40])
+        let lutItems = try XCTUnwrap(luts["items"] as? [[String: Any]])
+        XCTAssertEqual(lutItems.count, 40)
+        let lutID = try XCTUnwrap(lutItems.first?["id"] as? String)
+
+        let graded = try await bridge.handleCommand("applyBundledLUT", payload: [
+            "imageBase64": jpeg.base64EncodedString(),
+            "lutID": lutID,
+            "intensity": 1.0
+        ])
+        XCTAssertTrue((graded["dataURL"] as? String)?.hasPrefix("data:image/jpeg;base64,") == true)
+        XCTAssertEqual(graded["width"] as? Int, 64)
+        XCTAssertEqual(graded["height"] as? Int, 64)
+    }
 }

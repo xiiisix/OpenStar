@@ -121,6 +121,10 @@ targets:
       - package: OpenStarPackage
         product: OpenStarStudio
       - package: OpenStarPackage
+        product: OpenStar3D
+      - package: OpenStarPackage
+        product: OpenStarAssets
+      - package: OpenStarPackage
         product: OpenStarUI
       # Required Apple iOS Frameworks
       - sdk: AVFoundation.framework

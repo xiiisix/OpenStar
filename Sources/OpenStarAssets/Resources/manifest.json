@@ -1,0 +1,2736 @@
+{
+  "stickers": [
+    {
+      "id": "stk.y2k_chrome.01",
+      "name": "Y2K Chrome #01",
+      "category": "Y2K Chrome & Stars",
+      "path": "Stickers/stk_y2k_chrome_01.png",
+      "bytes": 1817
+    },
+    {
+      "id": "stk.y2k_chrome.02",
+      "name": "Y2K Chrome #02",
+      "category": "Y2K Chrome & Stars",
+      "path": "Stickers/stk_y2k_chrome_02.png",
+      "bytes": 2284
+    },
+    {
+      "id": "stk.y2k_chrome.03",
+      "name": "Y2K Chrome #03",
+      "category": "Y2K Chrome & Stars",
+      "path": "Stickers/stk_y2k_chrome_03.png",
+      "bytes": 2383
+    },
+    {
+      "id": "stk.y2k_chrome.04",
+      "name": "Y2K Chrome #04",
+      "category": "Y2K Chrome & Stars",
+      "path": "Stickers/stk_y2k_chrome_04.png",
+      "bytes": 2464
+    },
+    {
+      "id": "stk.y2k_chrome.05",
+      "name": "Y2K Chrome #05",
+      "category": "Y2K Chrome & Stars",
+      "path": "Stickers/stk_y2k_chrome_05.png",
+      "bytes": 2657
+    },
+    {
+      "id": "stk.y2k_chrome.06",
+      "name": "Y2K Chrome #06",
+      "category": "Y2K Chrome & Stars",
+      "path": "Stickers/stk_y2k_chrome_06.png",
+      "bytes": 1894
+    },
+    {
+      "id": "stk.y2k_chrome.07",
+      "name": "Y2K Chrome #07",
+      "category": "Y2K Chrome & Stars",
+      "path": "Stickers/stk_y2k_chrome_07.png",
+      "bytes": 2296
+    },
+    {
+      "id": "stk.y2k_chrome.08",
+      "name": "Y2K Chrome #08",
+      "category": "Y2K Chrome & Stars",
+      "path": "Stickers/stk_y2k_chrome_08.png",
+      "bytes": 2233
+    },
+    {
+      "id": "stk.y2k_chrome.09",
+      "name": "Y2K Chrome #09",
+      "category": "Y2K Chrome & Stars",
+      "path": "Stickers/stk_y2k_chrome_09.png",
+      "bytes": 2533
+    },
+    {
+      "id": "stk.y2k_chrome.10",
+      "name": "Y2K Chrome #10",
+      "category": "Y2K Chrome & Stars",
+      "path": "Stickers/stk_y2k_chrome_10.png",
+      "bytes": 2645
+    },
+    {
+      "id": "stk.y2k_chrome.11",
+      "name": "Y2K Chrome #11",
+      "category": "Y2K Chrome & Stars",
+      "path": "Stickers/stk_y2k_chrome_11.png",
+      "bytes": 2202
+    },
+    {
+      "id": "stk.y2k_chrome.12",
+      "name": "Y2K Chrome #12",
+      "category": "Y2K Chrome & Stars",
+      "path": "Stickers/stk_y2k_chrome_12.png",
+      "bytes": 2162
+    },
+    {
+      "id": "stk.y2k_chrome.13",
+      "name": "Y2K Chrome #13",
+      "category": "Y2K Chrome & Stars",
+      "path": "Stickers/stk_y2k_chrome_13.png",
+      "bytes": 2299
+    },
+    {
+      "id": "stk.y2k_chrome.14",
+      "name": "Y2K Chrome #14",
+      "category": "Y2K Chrome & Stars",
+      "path": "Stickers/stk_y2k_chrome_14.png",
+      "bytes": 2622
+    },
+    {
+      "id": "stk.y2k_chrome.15",
+      "name": "Y2K Chrome #15",
+      "category": "Y2K Chrome & Stars",
+      "path": "Stickers/stk_y2k_chrome_15.png",
+      "bytes": 2508
+    },
+    {
+      "id": "stk.y2k_chrome.16",
+      "name": "Y2K Chrome #16",
+      "category": "Y2K Chrome & Stars",
+      "path": "Stickers/stk_y2k_chrome_16.png",
+      "bytes": 1886
+    },
+    {
+      "id": "stk.y2k_chrome.17",
+      "name": "Y2K Chrome #17",
+      "category": "Y2K Chrome & Stars",
+      "path": "Stickers/stk_y2k_chrome_17.png",
+      "bytes": 2243
+    },
+    {
+      "id": "stk.y2k_chrome.18",
+      "name": "Y2K Chrome #18",
+      "category": "Y2K Chrome & Stars",
+      "path": "Stickers/stk_y2k_chrome_18.png",
+      "bytes": 2476
+    },
+    {
+      "id": "stk.y2k_chrome.19",
+      "name": "Y2K Chrome #19",
+      "category": "Y2K Chrome & Stars",
+      "path": "Stickers/stk_y2k_chrome_19.png",
+      "bytes": 2505
+    },
+    {
+      "id": "stk.y2k_chrome.20",
+      "name": "Y2K Chrome #20",
+      "category": "Y2K Chrome & Stars",
+      "path": "Stickers/stk_y2k_chrome_20.png",
+      "bytes": 2668
+    },
+    {
+      "id": "stk.neon_cyber.01",
+      "name": "Neon #01",
+      "category": "Neon & Cyber Glow",
+      "path": "Stickers/stk_neon_cyber_01.png",
+      "bytes": 10829
+    },
+    {
+      "id": "stk.neon_cyber.02",
+      "name": "Neon #02",
+      "category": "Neon & Cyber Glow",
+      "path": "Stickers/stk_neon_cyber_02.png",
+      "bytes": 12035
+    },
+    {
+      "id": "stk.neon_cyber.03",
+      "name": "Neon #03",
+      "category": "Neon & Cyber Glow",
+      "path": "Stickers/stk_neon_cyber_03.png",
+      "bytes": 11109
+    },
+    {
+      "id": "stk.neon_cyber.04",
+      "name": "Neon #04",
+      "category": "Neon & Cyber Glow",
+      "path": "Stickers/stk_neon_cyber_04.png",
+      "bytes": 12277
+    },
+    {
+      "id": "stk.neon_cyber.05",
+      "name": "Neon #05",
+      "category": "Neon & Cyber Glow",
+      "path": "Stickers/stk_neon_cyber_05.png",
+      "bytes": 19657
+    },
+    {
+      "id": "stk.neon_cyber.06",
+      "name": "Neon #06",
+      "category": "Neon & Cyber Glow",
+      "path": "Stickers/stk_neon_cyber_06.png",
+      "bytes": 11426
+    },
+    {
+      "id": "stk.neon_cyber.07",
+      "name": "Neon #07",
+      "category": "Neon & Cyber Glow",
+      "path": "Stickers/stk_neon_cyber_07.png",
+      "bytes": 12287
+    },
+    {
+      "id": "stk.neon_cyber.08",
+      "name": "Neon #08",
+      "category": "Neon & Cyber Glow",
+      "path": "Stickers/stk_neon_cyber_08.png",
+      "bytes": 20191
+    },
+    {
+      "id": "stk.neon_cyber.09",
+      "name": "Neon #09",
+      "category": "Neon & Cyber Glow",
+      "path": "Stickers/stk_neon_cyber_09.png",
+      "bytes": 11322
+    },
+    {
+      "id": "stk.neon_cyber.10",
+      "name": "Neon #10",
+      "category": "Neon & Cyber Glow",
+      "path": "Stickers/stk_neon_cyber_10.png",
+      "bytes": 11934
+    },
+    {
+      "id": "stk.neon_cyber.11",
+      "name": "Neon #11",
+      "category": "Neon & Cyber Glow",
+      "path": "Stickers/stk_neon_cyber_11.png",
+      "bytes": 14678
+    },
+    {
+      "id": "stk.neon_cyber.12",
+      "name": "Neon #12",
+      "category": "Neon & Cyber Glow",
+      "path": "Stickers/stk_neon_cyber_12.png",
+      "bytes": 11241
+    },
+    {
+      "id": "stk.neon_cyber.13",
+      "name": "Neon #13",
+      "category": "Neon & Cyber Glow",
+      "path": "Stickers/stk_neon_cyber_13.png",
+      "bytes": 11941
+    },
+    {
+      "id": "stk.neon_cyber.14",
+      "name": "Neon #14",
+      "category": "Neon & Cyber Glow",
+      "path": "Stickers/stk_neon_cyber_14.png",
+      "bytes": 17159
+    },
+    {
+      "id": "stk.neon_cyber.15",
+      "name": "Neon #15",
+      "category": "Neon & Cyber Glow",
+      "path": "Stickers/stk_neon_cyber_15.png",
+      "bytes": 11192
+    },
+    {
+      "id": "stk.neon_cyber.16",
+      "name": "Neon #16",
+      "category": "Neon & Cyber Glow",
+      "path": "Stickers/stk_neon_cyber_16.png",
+      "bytes": 12131
+    },
+    {
+      "id": "stk.neon_cyber.17",
+      "name": "Neon #17",
+      "category": "Neon & Cyber Glow",
+      "path": "Stickers/stk_neon_cyber_17.png",
+      "bytes": 12497
+    },
+    {
+      "id": "stk.neon_cyber.18",
+      "name": "Neon #18",
+      "category": "Neon & Cyber Glow",
+      "path": "Stickers/stk_neon_cyber_18.png",
+      "bytes": 11433
+    },
+    {
+      "id": "stk.neon_cyber.19",
+      "name": "Neon #19",
+      "category": "Neon & Cyber Glow",
+      "path": "Stickers/stk_neon_cyber_19.png",
+      "bytes": 11923
+    },
+    {
+      "id": "stk.neon_cyber.20",
+      "name": "Neon #20",
+      "category": "Neon & Cyber Glow",
+      "path": "Stickers/stk_neon_cyber_20.png",
+      "bytes": 21332
+    },
+    {
+      "id": "stk.sparkles.01",
+      "name": "Sparkles #01",
+      "category": "Sparkles & Lens Glints",
+      "path": "Stickers/stk_sparkles_01.png",
+      "bytes": 19740
+    },
+    {
+      "id": "stk.sparkles.02",
+      "name": "Sparkles #02",
+      "category": "Sparkles & Lens Glints",
+      "path": "Stickers/stk_sparkles_02.png",
+      "bytes": 22690
+    },
+    {
+      "id": "stk.sparkles.03",
+      "name": "Sparkles #03",
+      "category": "Sparkles & Lens Glints",
+      "path": "Stickers/stk_sparkles_03.png",
+      "bytes": 25539
+    },
+    {
+      "id": "stk.sparkles.04",
+      "name": "Sparkles #04",
+      "category": "Sparkles & Lens Glints",
+      "path": "Stickers/stk_sparkles_04.png",
+      "bytes": 29641
+    },
+    {
+      "id": "stk.sparkles.05",
+      "name": "Sparkles #05",
+      "category": "Sparkles & Lens Glints",
+      "path": "Stickers/stk_sparkles_05.png",
+      "bytes": 20811
+    },
+    {
+      "id": "stk.sparkles.06",
+      "name": "Sparkles #06",
+      "category": "Sparkles & Lens Glints",
+      "path": "Stickers/stk_sparkles_06.png",
+      "bytes": 25161
+    },
+    {
+      "id": "stk.sparkles.07",
+      "name": "Sparkles #07",
+      "category": "Sparkles & Lens Glints",
+      "path": "Stickers/stk_sparkles_07.png",
+      "bytes": 27172
+    },
+    {
+      "id": "stk.sparkles.08",
+      "name": "Sparkles #08",
+      "category": "Sparkles & Lens Glints",
+      "path": "Stickers/stk_sparkles_08.png",
+      "bytes": 26575
+    },
+    {
+      "id": "stk.sparkles.09",
+      "name": "Sparkles #09",
+      "category": "Sparkles & Lens Glints",
+      "path": "Stickers/stk_sparkles_09.png",
+      "bytes": 24583
+    },
+    {
+      "id": "stk.sparkles.10",
+      "name": "Sparkles #10",
+      "category": "Sparkles & Lens Glints",
+      "path": "Stickers/stk_sparkles_10.png",
+      "bytes": 27132
+    },
+    {
+      "id": "stk.sparkles.11",
+      "name": "Sparkles #11",
+      "category": "Sparkles & Lens Glints",
+      "path": "Stickers/stk_sparkles_11.png",
+      "bytes": 27484
+    },
+    {
+      "id": "stk.sparkles.12",
+      "name": "Sparkles #12",
+      "category": "Sparkles & Lens Glints",
+      "path": "Stickers/stk_sparkles_12.png",
+      "bytes": 29257
+    },
+    {
+      "id": "stk.sparkles.13",
+      "name": "Sparkles #13",
+      "category": "Sparkles & Lens Glints",
+      "path": "Stickers/stk_sparkles_13.png",
+      "bytes": 22431
+    },
+    {
+      "id": "stk.sparkles.14",
+      "name": "Sparkles #14",
+      "category": "Sparkles & Lens Glints",
+      "path": "Stickers/stk_sparkles_14.png",
+      "bytes": 25535
+    },
+    {
+      "id": "stk.sparkles.15",
+      "name": "Sparkles #15",
+      "category": "Sparkles & Lens Glints",
+      "path": "Stickers/stk_sparkles_15.png",
+      "bytes": 27754
+    },
+    {
+      "id": "stk.sparkles.16",
+      "name": "Sparkles #16",
+      "category": "Sparkles & Lens Glints",
+      "path": "Stickers/stk_sparkles_16.png",
+      "bytes": 29347
+    },
+    {
+      "id": "stk.sparkles.17",
+      "name": "Sparkles #17",
+      "category": "Sparkles & Lens Glints",
+      "path": "Stickers/stk_sparkles_17.png",
+      "bytes": 22400
+    },
+    {
+      "id": "stk.sparkles.18",
+      "name": "Sparkles #18",
+      "category": "Sparkles & Lens Glints",
+      "path": "Stickers/stk_sparkles_18.png",
+      "bytes": 24793
+    },
+    {
+      "id": "stk.sparkles.19",
+      "name": "Sparkles #19",
+      "category": "Sparkles & Lens Glints",
+      "path": "Stickers/stk_sparkles_19.png",
+      "bytes": 25026
+    },
+    {
+      "id": "stk.sparkles.20",
+      "name": "Sparkles #20",
+      "category": "Sparkles & Lens Glints",
+      "path": "Stickers/stk_sparkles_20.png",
+      "bytes": 28384
+    },
+    {
+      "id": "stk.hearts.01",
+      "name": "Hearts #01",
+      "category": "Hearts & Aesthetic",
+      "path": "Stickers/stk_hearts_01.png",
+      "bytes": 1392
+    },
+    {
+      "id": "stk.hearts.02",
+      "name": "Hearts #02",
+      "category": "Hearts & Aesthetic",
+      "path": "Stickers/stk_hearts_02.png",
+      "bytes": 1568
+    },
+    {
+      "id": "stk.hearts.03",
+      "name": "Hearts #03",
+      "category": "Hearts & Aesthetic",
+      "path": "Stickers/stk_hearts_03.png",
+      "bytes": 1539
+    },
+    {
+      "id": "stk.hearts.04",
+      "name": "Hearts #04",
+      "category": "Hearts & Aesthetic",
+      "path": "Stickers/stk_hearts_04.png",
+      "bytes": 1823
+    },
+    {
+      "id": "stk.hearts.05",
+      "name": "Hearts #05",
+      "category": "Hearts & Aesthetic",
+      "path": "Stickers/stk_hearts_05.png",
+      "bytes": 1390
+    },
+    {
+      "id": "stk.hearts.06",
+      "name": "Hearts #06",
+      "category": "Hearts & Aesthetic",
+      "path": "Stickers/stk_hearts_06.png",
+      "bytes": 1567
+    },
+    {
+      "id": "stk.hearts.07",
+      "name": "Hearts #07",
+      "category": "Hearts & Aesthetic",
+      "path": "Stickers/stk_hearts_07.png",
+      "bytes": 1536
+    },
+    {
+      "id": "stk.hearts.08",
+      "name": "Hearts #08",
+      "category": "Hearts & Aesthetic",
+      "path": "Stickers/stk_hearts_08.png",
+      "bytes": 1822
+    },
+    {
+      "id": "stk.hearts.09",
+      "name": "Hearts #09",
+      "category": "Hearts & Aesthetic",
+      "path": "Stickers/stk_hearts_09.png",
+      "bytes": 1391
+    },
+    {
+      "id": "stk.hearts.10",
+      "name": "Hearts #10",
+      "category": "Hearts & Aesthetic",
+      "path": "Stickers/stk_hearts_10.png",
+      "bytes": 1566
+    },
+    {
+      "id": "stk.hearts.11",
+      "name": "Hearts #11",
+      "category": "Hearts & Aesthetic",
+      "path": "Stickers/stk_hearts_11.png",
+      "bytes": 1538
+    },
+    {
+      "id": "stk.hearts.12",
+      "name": "Hearts #12",
+      "category": "Hearts & Aesthetic",
+      "path": "Stickers/stk_hearts_12.png",
+      "bytes": 1822
+    },
+    {
+      "id": "stk.hearts.13",
+      "name": "Hearts #13",
+      "category": "Hearts & Aesthetic",
+      "path": "Stickers/stk_hearts_13.png",
+      "bytes": 1391
+    },
+    {
+      "id": "stk.hearts.14",
+      "name": "Hearts #14",
+      "category": "Hearts & Aesthetic",
+      "path": "Stickers/stk_hearts_14.png",
+      "bytes": 1568
+    },
+    {
+      "id": "stk.hearts.15",
+      "name": "Hearts #15",
+      "category": "Hearts & Aesthetic",
+      "path": "Stickers/stk_hearts_15.png",
+      "bytes": 1539
+    },
+    {
+      "id": "stk.hearts.16",
+      "name": "Hearts #16",
+      "category": "Hearts & Aesthetic",
+      "path": "Stickers/stk_hearts_16.png",
+      "bytes": 1823
+    },
+    {
+      "id": "stk.hearts.17",
+      "name": "Hearts #17",
+      "category": "Hearts & Aesthetic",
+      "path": "Stickers/stk_hearts_17.png",
+      "bytes": 1393
+    },
+    {
+      "id": "stk.hearts.18",
+      "name": "Hearts #18",
+      "category": "Hearts & Aesthetic",
+      "path": "Stickers/stk_hearts_18.png",
+      "bytes": 1568
+    },
+    {
+      "id": "stk.hearts.19",
+      "name": "Hearts #19",
+      "category": "Hearts & Aesthetic",
+      "path": "Stickers/stk_hearts_19.png",
+      "bytes": 1539
+    },
+    {
+      "id": "stk.hearts.20",
+      "name": "Hearts #20",
+      "category": "Hearts & Aesthetic",
+      "path": "Stickers/stk_hearts_20.png",
+      "bytes": 1823
+    },
+    {
+      "id": "stk.manga_fx.01",
+      "name": "Manga #01",
+      "category": "Manga & Anime FX",
+      "path": "Stickers/stk_manga_fx_01.png",
+      "bytes": 2225
+    },
+    {
+      "id": "stk.manga_fx.02",
+      "name": "Manga #02",
+      "category": "Manga & Anime FX",
+      "path": "Stickers/stk_manga_fx_02.png",
+      "bytes": 2382
+    },
+    {
+      "id": "stk.manga_fx.03",
+      "name": "Manga #03",
+      "category": "Manga & Anime FX",
+      "path": "Stickers/stk_manga_fx_03.png",
+      "bytes": 2566
+    },
+    {
+      "id": "stk.manga_fx.04",
+      "name": "Manga #04",
+      "category": "Manga & Anime FX",
+      "path": "Stickers/stk_manga_fx_04.png",
+      "bytes": 2697
+    },
+    {
+      "id": "stk.manga_fx.05",
+      "name": "Manga #05",
+      "category": "Manga & Anime FX",
+      "path": "Stickers/stk_manga_fx_05.png",
+      "bytes": 2976
+    },
+    {
+      "id": "stk.manga_fx.06",
+      "name": "Manga #06",
+      "category": "Manga & Anime FX",
+      "path": "Stickers/stk_manga_fx_06.png",
+      "bytes": 3127
+    },
+    {
+      "id": "stk.manga_fx.07",
+      "name": "Manga #07",
+      "category": "Manga & Anime FX",
+      "path": "Stickers/stk_manga_fx_07.png",
+      "bytes": 3223
+    },
+    {
+      "id": "stk.manga_fx.08",
+      "name": "Manga #08",
+      "category": "Manga & Anime FX",
+      "path": "Stickers/stk_manga_fx_08.png",
+      "bytes": 3543
+    },
+    {
+      "id": "stk.manga_fx.09",
+      "name": "Manga #09",
+      "category": "Manga & Anime FX",
+      "path": "Stickers/stk_manga_fx_09.png",
+      "bytes": 3698
+    },
+    {
+      "id": "stk.manga_fx.10",
+      "name": "Manga #10",
+      "category": "Manga & Anime FX",
+      "path": "Stickers/stk_manga_fx_10.png",
+      "bytes": 3791
+    },
+    {
+      "id": "stk.manga_fx.11",
+      "name": "Manga #11",
+      "category": "Manga & Anime FX",
+      "path": "Stickers/stk_manga_fx_11.png",
+      "bytes": 2169
+    },
+    {
+      "id": "stk.manga_fx.12",
+      "name": "Manga #12",
+      "category": "Manga & Anime FX",
+      "path": "Stickers/stk_manga_fx_12.png",
+      "bytes": 2548
+    },
+    {
+      "id": "stk.manga_fx.13",
+      "name": "Manga #13",
+      "category": "Manga & Anime FX",
+      "path": "Stickers/stk_manga_fx_13.png",
+      "bytes": 2623
+    },
+    {
+      "id": "stk.manga_fx.14",
+      "name": "Manga #14",
+      "category": "Manga & Anime FX",
+      "path": "Stickers/stk_manga_fx_14.png",
+      "bytes": 2628
+    },
+    {
+      "id": "stk.manga_fx.15",
+      "name": "Manga #15",
+      "category": "Manga & Anime FX",
+      "path": "Stickers/stk_manga_fx_15.png",
+      "bytes": 3018
+    },
+    {
+      "id": "stk.manga_fx.16",
+      "name": "Manga #16",
+      "category": "Manga & Anime FX",
+      "path": "Stickers/stk_manga_fx_16.png",
+      "bytes": 3041
+    },
+    {
+      "id": "stk.manga_fx.17",
+      "name": "Manga #17",
+      "category": "Manga & Anime FX",
+      "path": "Stickers/stk_manga_fx_17.png",
+      "bytes": 3197
+    },
+    {
+      "id": "stk.manga_fx.18",
+      "name": "Manga #18",
+      "category": "Manga & Anime FX",
+      "path": "Stickers/stk_manga_fx_18.png",
+      "bytes": 3523
+    },
+    {
+      "id": "stk.manga_fx.19",
+      "name": "Manga #19",
+      "category": "Manga & Anime FX",
+      "path": "Stickers/stk_manga_fx_19.png",
+      "bytes": 3670
+    },
+    {
+      "id": "stk.manga_fx.20",
+      "name": "Manga #20",
+      "category": "Manga & Anime FX",
+      "path": "Stickers/stk_manga_fx_20.png",
+      "bytes": 3733
+    },
+    {
+      "id": "stk.vhs_hud.01",
+      "name": "VHS, CRT #01",
+      "category": "VHS, CRT & Camera HUD",
+      "path": "Stickers/stk_vhs_hud_01.png",
+      "bytes": 677
+    },
+    {
+      "id": "stk.vhs_hud.02",
+      "name": "VHS, CRT #02",
+      "category": "VHS, CRT & Camera HUD",
+      "path": "Stickers/stk_vhs_hud_02.png",
+      "bytes": 666
+    },
+    {
+      "id": "stk.vhs_hud.03",
+      "name": "VHS, CRT #03",
+      "category": "VHS, CRT & Camera HUD",
+      "path": "Stickers/stk_vhs_hud_03.png",
+      "bytes": 658
+    },
+    {
+      "id": "stk.vhs_hud.04",
+      "name": "VHS, CRT #04",
+      "category": "VHS, CRT & Camera HUD",
+      "path": "Stickers/stk_vhs_hud_04.png",
+      "bytes": 677
+    },
+    {
+      "id": "stk.vhs_hud.05",
+      "name": "VHS, CRT #05",
+      "category": "VHS, CRT & Camera HUD",
+      "path": "Stickers/stk_vhs_hud_05.png",
+      "bytes": 666
+    },
+    {
+      "id": "stk.vhs_hud.06",
+      "name": "VHS, CRT #06",
+      "category": "VHS, CRT & Camera HUD",
+      "path": "Stickers/stk_vhs_hud_06.png",
+      "bytes": 658
+    },
+    {
+      "id": "stk.vhs_hud.07",
+      "name": "VHS, CRT #07",
+      "category": "VHS, CRT & Camera HUD",
+      "path": "Stickers/stk_vhs_hud_07.png",
+      "bytes": 677
+    },
+    {
+      "id": "stk.vhs_hud.08",
+      "name": "VHS, CRT #08",
+      "category": "VHS, CRT & Camera HUD",
+      "path": "Stickers/stk_vhs_hud_08.png",
+      "bytes": 666
+    },
+    {
+      "id": "stk.vhs_hud.09",
+      "name": "VHS, CRT #09",
+      "category": "VHS, CRT & Camera HUD",
+      "path": "Stickers/stk_vhs_hud_09.png",
+      "bytes": 658
+    },
+    {
+      "id": "stk.vhs_hud.10",
+      "name": "VHS, CRT #10",
+      "category": "VHS, CRT & Camera HUD",
+      "path": "Stickers/stk_vhs_hud_10.png",
+      "bytes": 677
+    },
+    {
+      "id": "stk.vhs_hud.11",
+      "name": "VHS, CRT #11",
+      "category": "VHS, CRT & Camera HUD",
+      "path": "Stickers/stk_vhs_hud_11.png",
+      "bytes": 666
+    },
+    {
+      "id": "stk.vhs_hud.12",
+      "name": "VHS, CRT #12",
+      "category": "VHS, CRT & Camera HUD",
+      "path": "Stickers/stk_vhs_hud_12.png",
+      "bytes": 658
+    },
+    {
+      "id": "stk.vhs_hud.13",
+      "name": "VHS, CRT #13",
+      "category": "VHS, CRT & Camera HUD",
+      "path": "Stickers/stk_vhs_hud_13.png",
+      "bytes": 677
+    },
+    {
+      "id": "stk.vhs_hud.14",
+      "name": "VHS, CRT #14",
+      "category": "VHS, CRT & Camera HUD",
+      "path": "Stickers/stk_vhs_hud_14.png",
+      "bytes": 666
+    },
+    {
+      "id": "stk.vhs_hud.15",
+      "name": "VHS, CRT #15",
+      "category": "VHS, CRT & Camera HUD",
+      "path": "Stickers/stk_vhs_hud_15.png",
+      "bytes": 658
+    },
+    {
+      "id": "stk.vhs_hud.16",
+      "name": "VHS, CRT #16",
+      "category": "VHS, CRT & Camera HUD",
+      "path": "Stickers/stk_vhs_hud_16.png",
+      "bytes": 677
+    },
+    {
+      "id": "stk.vhs_hud.17",
+      "name": "VHS, CRT #17",
+      "category": "VHS, CRT & Camera HUD",
+      "path": "Stickers/stk_vhs_hud_17.png",
+      "bytes": 666
+    },
+    {
+      "id": "stk.vhs_hud.18",
+      "name": "VHS, CRT #18",
+      "category": "VHS, CRT & Camera HUD",
+      "path": "Stickers/stk_vhs_hud_18.png",
+      "bytes": 658
+    },
+    {
+      "id": "stk.vhs_hud.19",
+      "name": "VHS, CRT #19",
+      "category": "VHS, CRT & Camera HUD",
+      "path": "Stickers/stk_vhs_hud_19.png",
+      "bytes": 677
+    },
+    {
+      "id": "stk.vhs_hud.20",
+      "name": "VHS, CRT #20",
+      "category": "VHS, CRT & Camera HUD",
+      "path": "Stickers/stk_vhs_hud_20.png",
+      "bytes": 666
+    },
+    {
+      "id": "stk.glitch.01",
+      "name": "Glitch #01",
+      "category": "Glitch & Cyberpunk",
+      "path": "Stickers/stk_glitch_01.png",
+      "bytes": 614
+    },
+    {
+      "id": "stk.glitch.02",
+      "name": "Glitch #02",
+      "category": "Glitch & Cyberpunk",
+      "path": "Stickers/stk_glitch_02.png",
+      "bytes": 652
+    },
+    {
+      "id": "stk.glitch.03",
+      "name": "Glitch #03",
+      "category": "Glitch & Cyberpunk",
+      "path": "Stickers/stk_glitch_03.png",
+      "bytes": 691
+    },
+    {
+      "id": "stk.glitch.04",
+      "name": "Glitch #04",
+      "category": "Glitch & Cyberpunk",
+      "path": "Stickers/stk_glitch_04.png",
+      "bytes": 721
+    },
+    {
+      "id": "stk.glitch.05",
+      "name": "Glitch #05",
+      "category": "Glitch & Cyberpunk",
+      "path": "Stickers/stk_glitch_05.png",
+      "bytes": 683
+    },
+    {
+      "id": "stk.glitch.06",
+      "name": "Glitch #06",
+      "category": "Glitch & Cyberpunk",
+      "path": "Stickers/stk_glitch_06.png",
+      "bytes": 706
+    },
+    {
+      "id": "stk.glitch.07",
+      "name": "Glitch #07",
+      "category": "Glitch & Cyberpunk",
+      "path": "Stickers/stk_glitch_07.png",
+      "bytes": 656
+    },
+    {
+      "id": "stk.glitch.08",
+      "name": "Glitch #08",
+      "category": "Glitch & Cyberpunk",
+      "path": "Stickers/stk_glitch_08.png",
+      "bytes": 655
+    },
+    {
+      "id": "stk.glitch.09",
+      "name": "Glitch #09",
+      "category": "Glitch & Cyberpunk",
+      "path": "Stickers/stk_glitch_09.png",
+      "bytes": 673
+    },
+    {
+      "id": "stk.glitch.10",
+      "name": "Glitch #10",
+      "category": "Glitch & Cyberpunk",
+      "path": "Stickers/stk_glitch_10.png",
+      "bytes": 694
+    },
+    {
+      "id": "stk.glitch.11",
+      "name": "Glitch #11",
+      "category": "Glitch & Cyberpunk",
+      "path": "Stickers/stk_glitch_11.png",
+      "bytes": 717
+    },
+    {
+      "id": "stk.glitch.12",
+      "name": "Glitch #12",
+      "category": "Glitch & Cyberpunk",
+      "path": "Stickers/stk_glitch_12.png",
+      "bytes": 685
+    },
+    {
+      "id": "stk.glitch.13",
+      "name": "Glitch #13",
+      "category": "Glitch & Cyberpunk",
+      "path": "Stickers/stk_glitch_13.png",
+      "bytes": 586
+    },
+    {
+      "id": "stk.glitch.14",
+      "name": "Glitch #14",
+      "category": "Glitch & Cyberpunk",
+      "path": "Stickers/stk_glitch_14.png",
+      "bytes": 634
+    },
+    {
+      "id": "stk.glitch.15",
+      "name": "Glitch #15",
+      "category": "Glitch & Cyberpunk",
+      "path": "Stickers/stk_glitch_15.png",
+      "bytes": 702
+    },
+    {
+      "id": "stk.glitch.16",
+      "name": "Glitch #16",
+      "category": "Glitch & Cyberpunk",
+      "path": "Stickers/stk_glitch_16.png",
+      "bytes": 734
+    },
+    {
+      "id": "stk.glitch.17",
+      "name": "Glitch #17",
+      "category": "Glitch & Cyberpunk",
+      "path": "Stickers/stk_glitch_17.png",
+      "bytes": 722
+    },
+    {
+      "id": "stk.glitch.18",
+      "name": "Glitch #18",
+      "category": "Glitch & Cyberpunk",
+      "path": "Stickers/stk_glitch_18.png",
+      "bytes": 771
+    },
+    {
+      "id": "stk.glitch.19",
+      "name": "Glitch #19",
+      "category": "Glitch & Cyberpunk",
+      "path": "Stickers/stk_glitch_19.png",
+      "bytes": 604
+    },
+    {
+      "id": "stk.glitch.20",
+      "name": "Glitch #20",
+      "category": "Glitch & Cyberpunk",
+      "path": "Stickers/stk_glitch_20.png",
+      "bytes": 682
+    },
+    {
+      "id": "stk.kinetic_geo.01",
+      "name": "Kinetic Shapes #01",
+      "category": "Kinetic Shapes & Geo",
+      "path": "Stickers/stk_kinetic_geo_01.png",
+      "bytes": 2310
+    },
+    {
+      "id": "stk.kinetic_geo.02",
+      "name": "Kinetic Shapes #02",
+      "category": "Kinetic Shapes & Geo",
+      "path": "Stickers/stk_kinetic_geo_02.png",
+      "bytes": 3221
+    },
+    {
+      "id": "stk.kinetic_geo.03",
+      "name": "Kinetic Shapes #03",
+      "category": "Kinetic Shapes & Geo",
+      "path": "Stickers/stk_kinetic_geo_03.png",
+      "bytes": 4020
+    },
+    {
+      "id": "stk.kinetic_geo.04",
+      "name": "Kinetic Shapes #04",
+      "category": "Kinetic Shapes & Geo",
+      "path": "Stickers/stk_kinetic_geo_04.png",
+      "bytes": 4517
+    },
+    {
+      "id": "stk.kinetic_geo.05",
+      "name": "Kinetic Shapes #05",
+      "category": "Kinetic Shapes & Geo",
+      "path": "Stickers/stk_kinetic_geo_05.png",
+      "bytes": 2343
+    },
+    {
+      "id": "stk.kinetic_geo.06",
+      "name": "Kinetic Shapes #06",
+      "category": "Kinetic Shapes & Geo",
+      "path": "Stickers/stk_kinetic_geo_06.png",
+      "bytes": 3238
+    },
+    {
+      "id": "stk.kinetic_geo.07",
+      "name": "Kinetic Shapes #07",
+      "category": "Kinetic Shapes & Geo",
+      "path": "Stickers/stk_kinetic_geo_07.png",
+      "bytes": 4087
+    },
+    {
+      "id": "stk.kinetic_geo.08",
+      "name": "Kinetic Shapes #08",
+      "category": "Kinetic Shapes & Geo",
+      "path": "Stickers/stk_kinetic_geo_08.png",
+      "bytes": 4513
+    },
+    {
+      "id": "stk.kinetic_geo.09",
+      "name": "Kinetic Shapes #09",
+      "category": "Kinetic Shapes & Geo",
+      "path": "Stickers/stk_kinetic_geo_09.png",
+      "bytes": 2340
+    },
+    {
+      "id": "stk.kinetic_geo.10",
+      "name": "Kinetic Shapes #10",
+      "category": "Kinetic Shapes & Geo",
+      "path": "Stickers/stk_kinetic_geo_10.png",
+      "bytes": 3213
+    },
+    {
+      "id": "stk.kinetic_geo.11",
+      "name": "Kinetic Shapes #11",
+      "category": "Kinetic Shapes & Geo",
+      "path": "Stickers/stk_kinetic_geo_11.png",
+      "bytes": 4087
+    },
+    {
+      "id": "stk.kinetic_geo.12",
+      "name": "Kinetic Shapes #12",
+      "category": "Kinetic Shapes & Geo",
+      "path": "Stickers/stk_kinetic_geo_12.png",
+      "bytes": 4515
+    },
+    {
+      "id": "stk.kinetic_geo.13",
+      "name": "Kinetic Shapes #13",
+      "category": "Kinetic Shapes & Geo",
+      "path": "Stickers/stk_kinetic_geo_13.png",
+      "bytes": 2340
+    },
+    {
+      "id": "stk.kinetic_geo.14",
+      "name": "Kinetic Shapes #14",
+      "category": "Kinetic Shapes & Geo",
+      "path": "Stickers/stk_kinetic_geo_14.png",
+      "bytes": 3212
+    },
+    {
+      "id": "stk.kinetic_geo.15",
+      "name": "Kinetic Shapes #15",
+      "category": "Kinetic Shapes & Geo",
+      "path": "Stickers/stk_kinetic_geo_15.png",
+      "bytes": 4086
+    },
+    {
+      "id": "stk.kinetic_geo.16",
+      "name": "Kinetic Shapes #16",
+      "category": "Kinetic Shapes & Geo",
+      "path": "Stickers/stk_kinetic_geo_16.png",
+      "bytes": 4510
+    },
+    {
+      "id": "stk.kinetic_geo.17",
+      "name": "Kinetic Shapes #17",
+      "category": "Kinetic Shapes & Geo",
+      "path": "Stickers/stk_kinetic_geo_17.png",
+      "bytes": 2336
+    },
+    {
+      "id": "stk.kinetic_geo.18",
+      "name": "Kinetic Shapes #18",
+      "category": "Kinetic Shapes & Geo",
+      "path": "Stickers/stk_kinetic_geo_18.png",
+      "bytes": 3206
+    },
+    {
+      "id": "stk.kinetic_geo.19",
+      "name": "Kinetic Shapes #19",
+      "category": "Kinetic Shapes & Geo",
+      "path": "Stickers/stk_kinetic_geo_19.png",
+      "bytes": 4077
+    },
+    {
+      "id": "stk.kinetic_geo.20",
+      "name": "Kinetic Shapes #20",
+      "category": "Kinetic Shapes & Geo",
+      "path": "Stickers/stk_kinetic_geo_20.png",
+      "bytes": 4513
+    },
+    {
+      "id": "stk.badges.01",
+      "name": "Editorial Badges #01",
+      "category": "Editorial Badges",
+      "path": "Stickers/stk_badges_01.png",
+      "bytes": 1574
+    },
+    {
+      "id": "stk.badges.02",
+      "name": "Editorial Badges #02",
+      "category": "Editorial Badges",
+      "path": "Stickers/stk_badges_02.png",
+      "bytes": 1397
+    },
+    {
+      "id": "stk.badges.03",
+      "name": "Editorial Badges #03",
+      "category": "Editorial Badges",
+      "path": "Stickers/stk_badges_03.png",
+      "bytes": 1357
+    },
+    {
+      "id": "stk.badges.04",
+      "name": "Editorial Badges #04",
+      "category": "Editorial Badges",
+      "path": "Stickers/stk_badges_04.png",
+      "bytes": 1407
+    },
+    {
+      "id": "stk.badges.05",
+      "name": "Editorial Badges #05",
+      "category": "Editorial Badges",
+      "path": "Stickers/stk_badges_05.png",
+      "bytes": 1377
+    },
+    {
+      "id": "stk.badges.06",
+      "name": "Editorial Badges #06",
+      "category": "Editorial Badges",
+      "path": "Stickers/stk_badges_06.png",
+      "bytes": 1807
+    },
+    {
+      "id": "stk.badges.07",
+      "name": "Editorial Badges #07",
+      "category": "Editorial Badges",
+      "path": "Stickers/stk_badges_07.png",
+      "bytes": 1508
+    },
+    {
+      "id": "stk.badges.08",
+      "name": "Editorial Badges #08",
+      "category": "Editorial Badges",
+      "path": "Stickers/stk_badges_08.png",
+      "bytes": 1682
+    },
+    {
+      "id": "stk.badges.09",
+      "name": "Editorial Badges #09",
+      "category": "Editorial Badges",
+      "path": "Stickers/stk_badges_09.png",
+      "bytes": 1586
+    },
+    {
+      "id": "stk.badges.10",
+      "name": "Editorial Badges #10",
+      "category": "Editorial Badges",
+      "path": "Stickers/stk_badges_10.png",
+      "bytes": 1616
+    },
+    {
+      "id": "stk.badges.11",
+      "name": "Editorial Badges #11",
+      "category": "Editorial Badges",
+      "path": "Stickers/stk_badges_11.png",
+      "bytes": 1711
+    },
+    {
+      "id": "stk.badges.12",
+      "name": "Editorial Badges #12",
+      "category": "Editorial Badges",
+      "path": "Stickers/stk_badges_12.png",
+      "bytes": 1429
+    },
+    {
+      "id": "stk.badges.13",
+      "name": "Editorial Badges #13",
+      "category": "Editorial Badges",
+      "path": "Stickers/stk_badges_13.png",
+      "bytes": 1519
+    },
+    {
+      "id": "stk.badges.14",
+      "name": "Editorial Badges #14",
+      "category": "Editorial Badges",
+      "path": "Stickers/stk_badges_14.png",
+      "bytes": 1850
+    },
+    {
+      "id": "stk.badges.15",
+      "name": "Editorial Badges #15",
+      "category": "Editorial Badges",
+      "path": "Stickers/stk_badges_15.png",
+      "bytes": 1438
+    },
+    {
+      "id": "stk.badges.16",
+      "name": "Editorial Badges #16",
+      "category": "Editorial Badges",
+      "path": "Stickers/stk_badges_16.png",
+      "bytes": 1729
+    },
+    {
+      "id": "stk.badges.17",
+      "name": "Editorial Badges #17",
+      "category": "Editorial Badges",
+      "path": "Stickers/stk_badges_17.png",
+      "bytes": 1681
+    },
+    {
+      "id": "stk.badges.18",
+      "name": "Editorial Badges #18",
+      "category": "Editorial Badges",
+      "path": "Stickers/stk_badges_18.png",
+      "bytes": 1471
+    },
+    {
+      "id": "stk.badges.19",
+      "name": "Editorial Badges #19",
+      "category": "Editorial Badges",
+      "path": "Stickers/stk_badges_19.png",
+      "bytes": 1445
+    },
+    {
+      "id": "stk.badges.20",
+      "name": "Editorial Badges #20",
+      "category": "Editorial Badges",
+      "path": "Stickers/stk_badges_20.png",
+      "bytes": 1376
+    },
+    {
+      "id": "stk.frames.01",
+      "name": "Frames #01",
+      "category": "Frames & Polaroid Borders",
+      "path": "Stickers/stk_frames_01.png",
+      "bytes": 654
+    },
+    {
+      "id": "stk.frames.02",
+      "name": "Frames #02",
+      "category": "Frames & Polaroid Borders",
+      "path": "Stickers/stk_frames_02.png",
+      "bytes": 890
+    },
+    {
+      "id": "stk.frames.03",
+      "name": "Frames #03",
+      "category": "Frames & Polaroid Borders",
+      "path": "Stickers/stk_frames_03.png",
+      "bytes": 627
+    },
+    {
+      "id": "stk.frames.04",
+      "name": "Frames #04",
+      "category": "Frames & Polaroid Borders",
+      "path": "Stickers/stk_frames_04.png",
+      "bytes": 934
+    },
+    {
+      "id": "stk.frames.05",
+      "name": "Frames #05",
+      "category": "Frames & Polaroid Borders",
+      "path": "Stickers/stk_frames_05.png",
+      "bytes": 654
+    },
+    {
+      "id": "stk.frames.06",
+      "name": "Frames #06",
+      "category": "Frames & Polaroid Borders",
+      "path": "Stickers/stk_frames_06.png",
+      "bytes": 892
+    },
+    {
+      "id": "stk.frames.07",
+      "name": "Frames #07",
+      "category": "Frames & Polaroid Borders",
+      "path": "Stickers/stk_frames_07.png",
+      "bytes": 627
+    },
+    {
+      "id": "stk.frames.08",
+      "name": "Frames #08",
+      "category": "Frames & Polaroid Borders",
+      "path": "Stickers/stk_frames_08.png",
+      "bytes": 936
+    },
+    {
+      "id": "stk.frames.09",
+      "name": "Frames #09",
+      "category": "Frames & Polaroid Borders",
+      "path": "Stickers/stk_frames_09.png",
+      "bytes": 654
+    },
+    {
+      "id": "stk.frames.10",
+      "name": "Frames #10",
+      "category": "Frames & Polaroid Borders",
+      "path": "Stickers/stk_frames_10.png",
+      "bytes": 893
+    },
+    {
+      "id": "stk.frames.11",
+      "name": "Frames #11",
+      "category": "Frames & Polaroid Borders",
+      "path": "Stickers/stk_frames_11.png",
+      "bytes": 627
+    },
+    {
+      "id": "stk.frames.12",
+      "name": "Frames #12",
+      "category": "Frames & Polaroid Borders",
+      "path": "Stickers/stk_frames_12.png",
+      "bytes": 935
+    },
+    {
+      "id": "stk.frames.13",
+      "name": "Frames #13",
+      "category": "Frames & Polaroid Borders",
+      "path": "Stickers/stk_frames_13.png",
+      "bytes": 654
+    },
+    {
+      "id": "stk.frames.14",
+      "name": "Frames #14",
+      "category": "Frames & Polaroid Borders",
+      "path": "Stickers/stk_frames_14.png",
+      "bytes": 893
+    },
+    {
+      "id": "stk.frames.15",
+      "name": "Frames #15",
+      "category": "Frames & Polaroid Borders",
+      "path": "Stickers/stk_frames_15.png",
+      "bytes": 627
+    },
+    {
+      "id": "stk.frames.16",
+      "name": "Frames #16",
+      "category": "Frames & Polaroid Borders",
+      "path": "Stickers/stk_frames_16.png",
+      "bytes": 934
+    },
+    {
+      "id": "stk.frames.17",
+      "name": "Frames #17",
+      "category": "Frames & Polaroid Borders",
+      "path": "Stickers/stk_frames_17.png",
+      "bytes": 654
+    },
+    {
+      "id": "stk.frames.18",
+      "name": "Frames #18",
+      "category": "Frames & Polaroid Borders",
+      "path": "Stickers/stk_frames_18.png",
+      "bytes": 892
+    },
+    {
+      "id": "stk.frames.19",
+      "name": "Frames #19",
+      "category": "Frames & Polaroid Borders",
+      "path": "Stickers/stk_frames_19.png",
+      "bytes": 627
+    },
+    {
+      "id": "stk.frames.20",
+      "name": "Frames #20",
+      "category": "Frames & Polaroid Borders",
+      "path": "Stickers/stk_frames_20.png",
+      "bytes": 930
+    }
+  ],
+  "mattes": [
+    {
+      "id": "matte.01",
+      "name": "Radial Iris I",
+      "category": "Transition Mattes",
+      "path": "Mattes/matte_01.png",
+      "bytes": 11224
+    },
+    {
+      "id": "matte.02",
+      "name": "Linear Swipe H I",
+      "category": "Transition Mattes",
+      "path": "Mattes/matte_02.png",
+      "bytes": 593
+    },
+    {
+      "id": "matte.03",
+      "name": "Linear Swipe V I",
+      "category": "Transition Mattes",
+      "path": "Mattes/matte_03.png",
+      "bytes": 707
+    },
+    {
+      "id": "matte.04",
+      "name": "Diagonal Cut I",
+      "category": "Transition Mattes",
+      "path": "Mattes/matte_04.png",
+      "bytes": 695
+    },
+    {
+      "id": "matte.05",
+      "name": "Star Burst I",
+      "category": "Transition Mattes",
+      "path": "Mattes/matte_05.png",
+      "bytes": 10423
+    },
+    {
+      "id": "matte.06",
+      "name": "Heart Expand I",
+      "category": "Transition Mattes",
+      "path": "Mattes/matte_06.png",
+      "bytes": 14640
+    },
+    {
+      "id": "matte.07",
+      "name": "Diamond Wipe I",
+      "category": "Transition Mattes",
+      "path": "Mattes/matte_07.png",
+      "bytes": 2612
+    },
+    {
+      "id": "matte.08",
+      "name": "Horizontal Blinds I",
+      "category": "Transition Mattes",
+      "path": "Mattes/matte_08.png",
+      "bytes": 743
+    },
+    {
+      "id": "matte.09",
+      "name": "Vertical Blinds I",
+      "category": "Transition Mattes",
+      "path": "Mattes/matte_09.png",
+      "bytes": 608
+    },
+    {
+      "id": "matte.10",
+      "name": "Checkerboard Fade I",
+      "category": "Transition Mattes",
+      "path": "Mattes/matte_10.png",
+      "bytes": 963
+    },
+    {
+      "id": "matte.11",
+      "name": "Spiral Vortex I",
+      "category": "Transition Mattes",
+      "path": "Mattes/matte_11.png",
+      "bytes": 31183
+    },
+    {
+      "id": "matte.12",
+      "name": "Halftone Dots I",
+      "category": "Transition Mattes",
+      "path": "Mattes/matte_12.png",
+      "bytes": 39291
+    },
+    {
+      "id": "matte.13",
+      "name": "Glitch Blocks I",
+      "category": "Transition Mattes",
+      "path": "Mattes/matte_13.png",
+      "bytes": 1337
+    },
+    {
+      "id": "matte.14",
+      "name": "Ink Bleed I",
+      "category": "Transition Mattes",
+      "path": "Mattes/matte_14.png",
+      "bytes": 30631
+    },
+    {
+      "id": "matte.15",
+      "name": "Brush Stroke I",
+      "category": "Transition Mattes",
+      "path": "Mattes/matte_15.png",
+      "bytes": 2614
+    },
+    {
+      "id": "matte.16",
+      "name": "Film Burn I",
+      "category": "Transition Mattes",
+      "path": "Mattes/matte_16.png",
+      "bytes": 16400
+    },
+    {
+      "id": "matte.17",
+      "name": "Liquid Splash I",
+      "category": "Transition Mattes",
+      "path": "Mattes/matte_17.png",
+      "bytes": 40087
+    },
+    {
+      "id": "matte.18",
+      "name": "Prism Split I",
+      "category": "Transition Mattes",
+      "path": "Mattes/matte_18.png",
+      "bytes": 3507
+    },
+    {
+      "id": "matte.19",
+      "name": "Concentric Rings I",
+      "category": "Transition Mattes",
+      "path": "Mattes/matte_19.png",
+      "bytes": 33679
+    },
+    {
+      "id": "matte.20",
+      "name": "Shatter Shards I",
+      "category": "Transition Mattes",
+      "path": "Mattes/matte_20.png",
+      "bytes": 28091
+    },
+    {
+      "id": "matte.21",
+      "name": "Radial Iris II",
+      "category": "Transition Mattes",
+      "path": "Mattes/matte_21.png",
+      "bytes": 11122
+    },
+    {
+      "id": "matte.22",
+      "name": "Linear Swipe H II",
+      "category": "Transition Mattes",
+      "path": "Mattes/matte_22.png",
+      "bytes": 594
+    },
+    {
+      "id": "matte.23",
+      "name": "Linear Swipe V II",
+      "category": "Transition Mattes",
+      "path": "Mattes/matte_23.png",
+      "bytes": 710
+    },
+    {
+      "id": "matte.24",
+      "name": "Diagonal Cut II",
+      "category": "Transition Mattes",
+      "path": "Mattes/matte_24.png",
+      "bytes": 701
+    },
+    {
+      "id": "matte.25",
+      "name": "Star Burst II",
+      "category": "Transition Mattes",
+      "path": "Mattes/matte_25.png",
+      "bytes": 12048
+    },
+    {
+      "id": "matte.26",
+      "name": "Heart Expand II",
+      "category": "Transition Mattes",
+      "path": "Mattes/matte_26.png",
+      "bytes": 14640
+    },
+    {
+      "id": "matte.27",
+      "name": "Diamond Wipe II",
+      "category": "Transition Mattes",
+      "path": "Mattes/matte_27.png",
+      "bytes": 2549
+    },
+    {
+      "id": "matte.28",
+      "name": "Horizontal Blinds II",
+      "category": "Transition Mattes",
+      "path": "Mattes/matte_28.png",
+      "bytes": 737
+    },
+    {
+      "id": "matte.29",
+      "name": "Vertical Blinds II",
+      "category": "Transition Mattes",
+      "path": "Mattes/matte_29.png",
+      "bytes": 652
+    },
+    {
+      "id": "matte.30",
+      "name": "Checkerboard Fade II",
+      "category": "Transition Mattes",
+      "path": "Mattes/matte_30.png",
+      "bytes": 755
+    },
+    {
+      "id": "matte.31",
+      "name": "Spiral Vortex II",
+      "category": "Transition Mattes",
+      "path": "Mattes/matte_31.png",
+      "bytes": 32938
+    },
+    {
+      "id": "matte.32",
+      "name": "Halftone Dots II",
+      "category": "Transition Mattes",
+      "path": "Mattes/matte_32.png",
+      "bytes": 52660
+    },
+    {
+      "id": "matte.33",
+      "name": "Glitch Blocks II",
+      "category": "Transition Mattes",
+      "path": "Mattes/matte_33.png",
+      "bytes": 1344
+    },
+    {
+      "id": "matte.34",
+      "name": "Ink Bleed II",
+      "category": "Transition Mattes",
+      "path": "Mattes/matte_34.png",
+      "bytes": 30631
+    },
+    {
+      "id": "matte.35",
+      "name": "Brush Stroke II",
+      "category": "Transition Mattes",
+      "path": "Mattes/matte_35.png",
+      "bytes": 2425
+    },
+    {
+      "id": "matte.36",
+      "name": "Film Burn II",
+      "category": "Transition Mattes",
+      "path": "Mattes/matte_36.png",
+      "bytes": 16919
+    },
+    {
+      "id": "matte.37",
+      "name": "Liquid Splash II",
+      "category": "Transition Mattes",
+      "path": "Mattes/matte_37.png",
+      "bytes": 40087
+    },
+    {
+      "id": "matte.38",
+      "name": "Prism Split II",
+      "category": "Transition Mattes",
+      "path": "Mattes/matte_38.png",
+      "bytes": 3659
+    },
+    {
+      "id": "matte.39",
+      "name": "Concentric Rings II",
+      "category": "Transition Mattes",
+      "path": "Mattes/matte_39.png",
+      "bytes": 40682
+    },
+    {
+      "id": "matte.40",
+      "name": "Shatter Shards II",
+      "category": "Transition Mattes",
+      "path": "Mattes/matte_40.png",
+      "bytes": 32092
+    }
+  ],
+  "luts": [
+    {
+      "id": "lut.01.teal_and_orange",
+      "name": "Teal & Orange",
+      "category": "Cinema",
+      "path": "LUTs/lut_01_teal_and_orange.cube",
+      "bytes": 122912
+    },
+    {
+      "id": "lut.02.kodak_2383_film",
+      "name": "Kodak 2383 Film",
+      "category": "Cinema",
+      "path": "LUTs/lut_02_kodak_2383_film.cube",
+      "bytes": 122914
+    },
+    {
+      "id": "lut.03.fuji_eterna_soft",
+      "name": "Fuji Eterna Soft",
+      "category": "Cinema",
+      "path": "LUTs/lut_03_fuji_eterna_soft.cube",
+      "bytes": 122915
+    },
+    {
+      "id": "lut.04.bleach_bypass",
+      "name": "Bleach Bypass",
+      "category": "Cinema",
+      "path": "LUTs/lut_04_bleach_bypass.cube",
+      "bytes": 122912
+    },
+    {
+      "id": "lut.05.anamorphic_gold",
+      "name": "Anamorphic Gold",
+      "category": "Cinema",
+      "path": "LUTs/lut_05_anamorphic_gold.cube",
+      "bytes": 122914
+    },
+    {
+      "id": "lut.06.noir_bandw_high",
+      "name": "Noir B&W High",
+      "category": "Cinema",
+      "path": "LUTs/lut_06_noir_bandw_high.cube",
+      "bytes": 122912
+    },
+    {
+      "id": "lut.07.silver_gelatin_bandw",
+      "name": "Silver Gelatin B&W",
+      "category": "Cinema",
+      "path": "LUTs/lut_07_silver_gelatin_bandw.cube",
+      "bytes": 122917
+    },
+    {
+      "id": "lut.08.blockbuster_slate",
+      "name": "Blockbuster Slate",
+      "category": "Cinema",
+      "path": "LUTs/lut_08_blockbuster_slate.cube",
+      "bytes": 122916
+    },
+    {
+      "id": "lut.09.velocity_vivid",
+      "name": "Velocity Vivid",
+      "category": "Viral Edits",
+      "path": "LUTs/lut_09_velocity_vivid.cube",
+      "bytes": 122913
+    },
+    {
+      "id": "lut.10.anime_pop",
+      "name": "Anime Pop",
+      "category": "Viral Edits",
+      "path": "LUTs/lut_10_anime_pop.cube",
+      "bytes": 122908
+    },
+    {
+      "id": "lut.11.hyper_contrast",
+      "name": "Hyper Contrast",
+      "category": "Viral Edits",
+      "path": "LUTs/lut_11_hyper_contrast.cube",
+      "bytes": 122913
+    },
+    {
+      "id": "lut.12.clean_gloss",
+      "name": "Clean Gloss",
+      "category": "Viral Edits",
+      "path": "LUTs/lut_12_clean_gloss.cube",
+      "bytes": 122910
+    },
+    {
+      "id": "lut.13.dark_aesthetic",
+      "name": "Dark Aesthetic",
+      "category": "Viral Edits",
+      "path": "LUTs/lut_13_dark_aesthetic.cube",
+      "bytes": 122913
+    },
+    {
+      "id": "lut.14.ice_blue_chill",
+      "name": "Ice Blue Chill",
+      "category": "Viral Edits",
+      "path": "LUTs/lut_14_ice_blue_chill.cube",
+      "bytes": 122913
+    },
+    {
+      "id": "lut.15.midnight_phonk",
+      "name": "Midnight Phonk",
+      "category": "Viral Edits",
+      "path": "LUTs/lut_15_midnight_phonk.cube",
+      "bytes": 122913
+    },
+    {
+      "id": "lut.16.crimson_drift",
+      "name": "Crimson Drift",
+      "category": "Viral Edits",
+      "path": "LUTs/lut_16_crimson_drift.cube",
+      "bytes": 122912
+    },
+    {
+      "id": "lut.17.vhs_90s_tape",
+      "name": "VHS 90s Tape",
+      "category": "Vintage",
+      "path": "LUTs/lut_17_vhs_90s_tape.cube",
+      "bytes": 122911
+    },
+    {
+      "id": "lut.18.super_8_warm",
+      "name": "Super 8 Warm",
+      "category": "Vintage",
+      "path": "LUTs/lut_18_super_8_warm.cube",
+      "bytes": 122911
+    },
+    {
+      "id": "lut.19.polaroid_fade",
+      "name": "Polaroid Fade",
+      "category": "Vintage",
+      "path": "LUTs/lut_19_polaroid_fade.cube",
+      "bytes": 122912
+    },
+    {
+      "id": "lut.20.sepia_classic",
+      "name": "Sepia Classic",
+      "category": "Vintage",
+      "path": "LUTs/lut_20_sepia_classic.cube",
+      "bytes": 122912
+    },
+    {
+      "id": "lut.21.disposable_cam",
+      "name": "Disposable Cam",
+      "category": "Vintage",
+      "path": "LUTs/lut_21_disposable_cam.cube",
+      "bytes": 122913
+    },
+    {
+      "id": "lut.22.1970s_kodachrome",
+      "name": "1970s Kodachrome",
+      "category": "Vintage",
+      "path": "LUTs/lut_22_1970s_kodachrome.cube",
+      "bytes": 122915
+    },
+    {
+      "id": "lut.23.faded_matte",
+      "name": "Faded Matte",
+      "category": "Vintage",
+      "path": "LUTs/lut_23_faded_matte.cube",
+      "bytes": 122910
+    },
+    {
+      "id": "lut.24.warm_nostalgia",
+      "name": "Warm Nostalgia",
+      "category": "Vintage",
+      "path": "LUTs/lut_24_warm_nostalgia.cube",
+      "bytes": 122913
+    },
+    {
+      "id": "lut.25.cyberpunk_pinkcyan",
+      "name": "Cyberpunk PinkCyan",
+      "category": "Neon & Cyber",
+      "path": "LUTs/lut_25_cyberpunk_pinkcyan.cube",
+      "bytes": 122917
+    },
+    {
+      "id": "lut.26.vaporwave_sunset",
+      "name": "Vaporwave Sunset",
+      "category": "Neon & Cyber",
+      "path": "LUTs/lut_26_vaporwave_sunset.cube",
+      "bytes": 122915
+    },
+    {
+      "id": "lut.27.acid_matrix",
+      "name": "Acid Matrix",
+      "category": "Neon & Cyber",
+      "path": "LUTs/lut_27_acid_matrix.cube",
+      "bytes": 122910
+    },
+    {
+      "id": "lut.28.ultraviolet",
+      "name": "Ultraviolet",
+      "category": "Neon & Cyber",
+      "path": "LUTs/lut_28_ultraviolet.cube",
+      "bytes": 122910
+    },
+    {
+      "id": "lut.29.electric_cobalt",
+      "name": "Electric Cobalt",
+      "category": "Neon & Cyber",
+      "path": "LUTs/lut_29_electric_cobalt.cube",
+      "bytes": 122914
+    },
+    {
+      "id": "lut.30.neon_tokyo",
+      "name": "Neon Tokyo",
+      "category": "Neon & Cyber",
+      "path": "LUTs/lut_30_neon_tokyo.cube",
+      "bytes": 122909
+    },
+    {
+      "id": "lut.31.laser_magenta",
+      "name": "Laser Magenta",
+      "category": "Neon & Cyber",
+      "path": "LUTs/lut_31_laser_magenta.cube",
+      "bytes": 122912
+    },
+    {
+      "id": "lut.32.synthwave_night",
+      "name": "Synthwave Night",
+      "category": "Neon & Cyber",
+      "path": "LUTs/lut_32_synthwave_night.cube",
+      "bytes": 122914
+    },
+    {
+      "id": "lut.33.soft_peach",
+      "name": "Soft Peach",
+      "category": "Pastel & Dream",
+      "path": "LUTs/lut_33_soft_peach.cube",
+      "bytes": 122909
+    },
+    {
+      "id": "lut.34.lavender_haze",
+      "name": "Lavender Haze",
+      "category": "Pastel & Dream",
+      "path": "LUTs/lut_34_lavender_haze.cube",
+      "bytes": 122912
+    },
+    {
+      "id": "lut.35.cotton_candy",
+      "name": "Cotton Candy",
+      "category": "Pastel & Dream",
+      "path": "LUTs/lut_35_cotton_candy.cube",
+      "bytes": 122911
+    },
+    {
+      "id": "lut.36.golden_hour",
+      "name": "Golden Hour",
+      "category": "Pastel & Dream",
+      "path": "LUTs/lut_36_golden_hour.cube",
+      "bytes": 122910
+    },
+    {
+      "id": "lut.37.sunset_rose",
+      "name": "Sunset Rose",
+      "category": "Pastel & Dream",
+      "path": "LUTs/lut_37_sunset_rose.cube",
+      "bytes": 122910
+    },
+    {
+      "id": "lut.38.mint_breeze",
+      "name": "Mint Breeze",
+      "category": "Pastel & Dream",
+      "path": "LUTs/lut_38_mint_breeze.cube",
+      "bytes": 122910
+    },
+    {
+      "id": "lut.39.creamy_milk",
+      "name": "Creamy Milk",
+      "category": "Pastel & Dream",
+      "path": "LUTs/lut_39_creamy_milk.cube",
+      "bytes": 122910
+    },
+    {
+      "id": "lut.40.dreamy_glow",
+      "name": "Dreamy Glow",
+      "category": "Pastel & Dream",
+      "path": "LUTs/lut_40_dreamy_glow.cube",
+      "bytes": 122910
+    }
+  ],
+  "sfx": [
+    {
+      "id": "sfx.whoosh.01",
+      "name": "Whooshes #01",
+      "category": "Whooshes & Swishes",
+      "path": "SFX/sfx_whoosh_01.wav",
+      "durationSeconds": 0.45,
+      "bytes": 39732
+    },
+    {
+      "id": "sfx.whoosh.02",
+      "name": "Whooshes #02",
+      "category": "Whooshes & Swishes",
+      "path": "SFX/sfx_whoosh_02.wav",
+      "durationSeconds": 0.63,
+      "bytes": 55608
+    },
+    {
+      "id": "sfx.whoosh.03",
+      "name": "Whooshes #03",
+      "category": "Whooshes & Swishes",
+      "path": "SFX/sfx_whoosh_03.wav",
+      "durationSeconds": 0.81,
+      "bytes": 71484
+    },
+    {
+      "id": "sfx.whoosh.04",
+      "name": "Whooshes #04",
+      "category": "Whooshes & Swishes",
+      "path": "SFX/sfx_whoosh_04.wav",
+      "durationSeconds": 0.99,
+      "bytes": 87360
+    },
+    {
+      "id": "sfx.whoosh.05",
+      "name": "Whooshes #05",
+      "category": "Whooshes & Swishes",
+      "path": "SFX/sfx_whoosh_05.wav",
+      "durationSeconds": 0.45,
+      "bytes": 39732
+    },
+    {
+      "id": "sfx.whoosh.06",
+      "name": "Whooshes #06",
+      "category": "Whooshes & Swishes",
+      "path": "SFX/sfx_whoosh_06.wav",
+      "durationSeconds": 0.63,
+      "bytes": 55608
+    },
+    {
+      "id": "sfx.whoosh.07",
+      "name": "Whooshes #07",
+      "category": "Whooshes & Swishes",
+      "path": "SFX/sfx_whoosh_07.wav",
+      "durationSeconds": 0.81,
+      "bytes": 71484
+    },
+    {
+      "id": "sfx.whoosh.08",
+      "name": "Whooshes #08",
+      "category": "Whooshes & Swishes",
+      "path": "SFX/sfx_whoosh_08.wav",
+      "durationSeconds": 0.99,
+      "bytes": 87360
+    },
+    {
+      "id": "sfx.whoosh.09",
+      "name": "Whooshes #09",
+      "category": "Whooshes & Swishes",
+      "path": "SFX/sfx_whoosh_09.wav",
+      "durationSeconds": 0.45,
+      "bytes": 39732
+    },
+    {
+      "id": "sfx.whoosh.10",
+      "name": "Whooshes #10",
+      "category": "Whooshes & Swishes",
+      "path": "SFX/sfx_whoosh_10.wav",
+      "durationSeconds": 0.63,
+      "bytes": 55608
+    },
+    {
+      "id": "sfx.whoosh.11",
+      "name": "Whooshes #11",
+      "category": "Whooshes & Swishes",
+      "path": "SFX/sfx_whoosh_11.wav",
+      "durationSeconds": 0.81,
+      "bytes": 71484
+    },
+    {
+      "id": "sfx.whoosh.12",
+      "name": "Whooshes #12",
+      "category": "Whooshes & Swishes",
+      "path": "SFX/sfx_whoosh_12.wav",
+      "durationSeconds": 0.99,
+      "bytes": 87360
+    },
+    {
+      "id": "sfx.riser.01",
+      "name": "Risers #01",
+      "category": "Risers & Sweeps",
+      "path": "SFX/sfx_riser_01.wav",
+      "durationSeconds": 0.45,
+      "bytes": 39732
+    },
+    {
+      "id": "sfx.riser.02",
+      "name": "Risers #02",
+      "category": "Risers & Sweeps",
+      "path": "SFX/sfx_riser_02.wav",
+      "durationSeconds": 0.63,
+      "bytes": 55608
+    },
+    {
+      "id": "sfx.riser.03",
+      "name": "Risers #03",
+      "category": "Risers & Sweeps",
+      "path": "SFX/sfx_riser_03.wav",
+      "durationSeconds": 0.81,
+      "bytes": 71484
+    },
+    {
+      "id": "sfx.riser.04",
+      "name": "Risers #04",
+      "category": "Risers & Sweeps",
+      "path": "SFX/sfx_riser_04.wav",
+      "durationSeconds": 0.99,
+      "bytes": 87360
+    },
+    {
+      "id": "sfx.riser.05",
+      "name": "Risers #05",
+      "category": "Risers & Sweeps",
+      "path": "SFX/sfx_riser_05.wav",
+      "durationSeconds": 0.45,
+      "bytes": 39732
+    },
+    {
+      "id": "sfx.riser.06",
+      "name": "Risers #06",
+      "category": "Risers & Sweeps",
+      "path": "SFX/sfx_riser_06.wav",
+      "durationSeconds": 0.63,
+      "bytes": 55608
+    },
+    {
+      "id": "sfx.riser.07",
+      "name": "Risers #07",
+      "category": "Risers & Sweeps",
+      "path": "SFX/sfx_riser_07.wav",
+      "durationSeconds": 0.81,
+      "bytes": 71484
+    },
+    {
+      "id": "sfx.riser.08",
+      "name": "Risers #08",
+      "category": "Risers & Sweeps",
+      "path": "SFX/sfx_riser_08.wav",
+      "durationSeconds": 0.99,
+      "bytes": 87360
+    },
+    {
+      "id": "sfx.riser.09",
+      "name": "Risers #09",
+      "category": "Risers & Sweeps",
+      "path": "SFX/sfx_riser_09.wav",
+      "durationSeconds": 0.45,
+      "bytes": 39732
+    },
+    {
+      "id": "sfx.riser.10",
+      "name": "Risers #10",
+      "category": "Risers & Sweeps",
+      "path": "SFX/sfx_riser_10.wav",
+      "durationSeconds": 0.63,
+      "bytes": 55608
+    },
+    {
+      "id": "sfx.drop.01",
+      "name": "Bass Drops #01",
+      "category": "Bass Drops & Impacts",
+      "path": "SFX/sfx_drop_01.wav",
+      "durationSeconds": 0.45,
+      "bytes": 39732
+    },
+    {
+      "id": "sfx.drop.02",
+      "name": "Bass Drops #02",
+      "category": "Bass Drops & Impacts",
+      "path": "SFX/sfx_drop_02.wav",
+      "durationSeconds": 0.63,
+      "bytes": 55608
+    },
+    {
+      "id": "sfx.drop.03",
+      "name": "Bass Drops #03",
+      "category": "Bass Drops & Impacts",
+      "path": "SFX/sfx_drop_03.wav",
+      "durationSeconds": 0.81,
+      "bytes": 71484
+    },
+    {
+      "id": "sfx.drop.04",
+      "name": "Bass Drops #04",
+      "category": "Bass Drops & Impacts",
+      "path": "SFX/sfx_drop_04.wav",
+      "durationSeconds": 0.99,
+      "bytes": 87360
+    },
+    {
+      "id": "sfx.drop.05",
+      "name": "Bass Drops #05",
+      "category": "Bass Drops & Impacts",
+      "path": "SFX/sfx_drop_05.wav",
+      "durationSeconds": 0.45,
+      "bytes": 39732
+    },
+    {
+      "id": "sfx.drop.06",
+      "name": "Bass Drops #06",
+      "category": "Bass Drops & Impacts",
+      "path": "SFX/sfx_drop_06.wav",
+      "durationSeconds": 0.63,
+      "bytes": 55608
+    },
+    {
+      "id": "sfx.drop.07",
+      "name": "Bass Drops #07",
+      "category": "Bass Drops & Impacts",
+      "path": "SFX/sfx_drop_07.wav",
+      "durationSeconds": 0.81,
+      "bytes": 71484
+    },
+    {
+      "id": "sfx.drop.08",
+      "name": "Bass Drops #08",
+      "category": "Bass Drops & Impacts",
+      "path": "SFX/sfx_drop_08.wav",
+      "durationSeconds": 0.99,
+      "bytes": 87360
+    },
+    {
+      "id": "sfx.drop.09",
+      "name": "Bass Drops #09",
+      "category": "Bass Drops & Impacts",
+      "path": "SFX/sfx_drop_09.wav",
+      "durationSeconds": 0.45,
+      "bytes": 39732
+    },
+    {
+      "id": "sfx.drop.10",
+      "name": "Bass Drops #10",
+      "category": "Bass Drops & Impacts",
+      "path": "SFX/sfx_drop_10.wav",
+      "durationSeconds": 0.63,
+      "bytes": 55608
+    },
+    {
+      "id": "sfx.drop.11",
+      "name": "Bass Drops #11",
+      "category": "Bass Drops & Impacts",
+      "path": "SFX/sfx_drop_11.wav",
+      "durationSeconds": 0.81,
+      "bytes": 71484
+    },
+    {
+      "id": "sfx.drop.12",
+      "name": "Bass Drops #12",
+      "category": "Bass Drops & Impacts",
+      "path": "SFX/sfx_drop_12.wav",
+      "durationSeconds": 0.99,
+      "bytes": 87360
+    },
+    {
+      "id": "sfx.glitch.01",
+      "name": "Glitch #01",
+      "category": "Glitch & Tape FX",
+      "path": "SFX/sfx_glitch_01.wav",
+      "durationSeconds": 0.45,
+      "bytes": 39732
+    },
+    {
+      "id": "sfx.glitch.02",
+      "name": "Glitch #02",
+      "category": "Glitch & Tape FX",
+      "path": "SFX/sfx_glitch_02.wav",
+      "durationSeconds": 0.63,
+      "bytes": 55608
+    },
+    {
+      "id": "sfx.glitch.03",
+      "name": "Glitch #03",
+      "category": "Glitch & Tape FX",
+      "path": "SFX/sfx_glitch_03.wav",
+      "durationSeconds": 0.81,
+      "bytes": 71484
+    },
+    {
+      "id": "sfx.glitch.04",
+      "name": "Glitch #04",
+      "category": "Glitch & Tape FX",
+      "path": "SFX/sfx_glitch_04.wav",
+      "durationSeconds": 0.99,
+      "bytes": 87360
+    },
+    {
+      "id": "sfx.glitch.05",
+      "name": "Glitch #05",
+      "category": "Glitch & Tape FX",
+      "path": "SFX/sfx_glitch_05.wav",
+      "durationSeconds": 0.45,
+      "bytes": 39732
+    },
+    {
+      "id": "sfx.glitch.06",
+      "name": "Glitch #06",
+      "category": "Glitch & Tape FX",
+      "path": "SFX/sfx_glitch_06.wav",
+      "durationSeconds": 0.63,
+      "bytes": 55608
+    },
+    {
+      "id": "sfx.glitch.07",
+      "name": "Glitch #07",
+      "category": "Glitch & Tape FX",
+      "path": "SFX/sfx_glitch_07.wav",
+      "durationSeconds": 0.81,
+      "bytes": 71484
+    },
+    {
+      "id": "sfx.glitch.08",
+      "name": "Glitch #08",
+      "category": "Glitch & Tape FX",
+      "path": "SFX/sfx_glitch_08.wav",
+      "durationSeconds": 0.99,
+      "bytes": 87360
+    },
+    {
+      "id": "sfx.glitch.09",
+      "name": "Glitch #09",
+      "category": "Glitch & Tape FX",
+      "path": "SFX/sfx_glitch_09.wav",
+      "durationSeconds": 0.45,
+      "bytes": 39732
+    },
+    {
+      "id": "sfx.glitch.10",
+      "name": "Glitch #10",
+      "category": "Glitch & Tape FX",
+      "path": "SFX/sfx_glitch_10.wav",
+      "durationSeconds": 0.63,
+      "bytes": 55608
+    },
+    {
+      "id": "sfx.glitch.11",
+      "name": "Glitch #11",
+      "category": "Glitch & Tape FX",
+      "path": "SFX/sfx_glitch_11.wav",
+      "durationSeconds": 0.81,
+      "bytes": 71484
+    },
+    {
+      "id": "sfx.glitch.12",
+      "name": "Glitch #12",
+      "category": "Glitch & Tape FX",
+      "path": "SFX/sfx_glitch_12.wav",
+      "durationSeconds": 0.99,
+      "bytes": 87360
+    },
+    {
+      "id": "sfx.pop.01",
+      "name": "Pops, Chimes #01",
+      "category": "Pops, Chimes & UI",
+      "path": "SFX/sfx_pop_01.wav",
+      "durationSeconds": 0.45,
+      "bytes": 39732
+    },
+    {
+      "id": "sfx.pop.02",
+      "name": "Pops, Chimes #02",
+      "category": "Pops, Chimes & UI",
+      "path": "SFX/sfx_pop_02.wav",
+      "durationSeconds": 0.63,
+      "bytes": 55608
+    },
+    {
+      "id": "sfx.pop.03",
+      "name": "Pops, Chimes #03",
+      "category": "Pops, Chimes & UI",
+      "path": "SFX/sfx_pop_03.wav",
+      "durationSeconds": 0.81,
+      "bytes": 71484
+    },
+    {
+      "id": "sfx.pop.04",
+      "name": "Pops, Chimes #04",
+      "category": "Pops, Chimes & UI",
+      "path": "SFX/sfx_pop_04.wav",
+      "durationSeconds": 0.99,
+      "bytes": 87360
+    },
+    {
+      "id": "sfx.pop.05",
+      "name": "Pops, Chimes #05",
+      "category": "Pops, Chimes & UI",
+      "path": "SFX/sfx_pop_05.wav",
+      "durationSeconds": 0.45,
+      "bytes": 39732
+    },
+    {
+      "id": "sfx.pop.06",
+      "name": "Pops, Chimes #06",
+      "category": "Pops, Chimes & UI",
+      "path": "SFX/sfx_pop_06.wav",
+      "durationSeconds": 0.63,
+      "bytes": 55608
+    },
+    {
+      "id": "sfx.pop.07",
+      "name": "Pops, Chimes #07",
+      "category": "Pops, Chimes & UI",
+      "path": "SFX/sfx_pop_07.wav",
+      "durationSeconds": 0.81,
+      "bytes": 71484
+    },
+    {
+      "id": "sfx.pop.08",
+      "name": "Pops, Chimes #08",
+      "category": "Pops, Chimes & UI",
+      "path": "SFX/sfx_pop_08.wav",
+      "durationSeconds": 0.99,
+      "bytes": 87360
+    },
+    {
+      "id": "sfx.pop.09",
+      "name": "Pops, Chimes #09",
+      "category": "Pops, Chimes & UI",
+      "path": "SFX/sfx_pop_09.wav",
+      "durationSeconds": 0.45,
+      "bytes": 39732
+    },
+    {
+      "id": "sfx.pop.10",
+      "name": "Pops, Chimes #10",
+      "category": "Pops, Chimes & UI",
+      "path": "SFX/sfx_pop_10.wav",
+      "durationSeconds": 0.63,
+      "bytes": 55608
+    },
+    {
+      "id": "sfx.pop.11",
+      "name": "Pops, Chimes #11",
+      "category": "Pops, Chimes & UI",
+      "path": "SFX/sfx_pop_11.wav",
+      "durationSeconds": 0.81,
+      "bytes": 71484
+    },
+    {
+      "id": "sfx.pop.12",
+      "name": "Pops, Chimes #12",
+      "category": "Pops, Chimes & UI",
+      "path": "SFX/sfx_pop_12.wav",
+      "durationSeconds": 0.99,
+      "bytes": 87360
+    },
+    {
+      "id": "sfx.pop.13",
+      "name": "Pops, Chimes #13",
+      "category": "Pops, Chimes & UI",
+      "path": "SFX/sfx_pop_13.wav",
+      "durationSeconds": 0.45,
+      "bytes": 39732
+    },
+    {
+      "id": "sfx.pop.14",
+      "name": "Pops, Chimes #14",
+      "category": "Pops, Chimes & UI",
+      "path": "SFX/sfx_pop_14.wav",
+      "durationSeconds": 0.63,
+      "bytes": 55608
+    }
+  ],
+  "fonts": [
+    {
+      "id": "font.bebas_neue",
+      "name": "Bebas Neue",
+      "category": "Display",
+      "path": "Fonts/font_bebas_neue.ttf",
+      "bytes": 61400
+    },
+    {
+      "id": "font.anton",
+      "name": "Anton",
+      "category": "Display",
+      "path": "Fonts/font_anton.ttf",
+      "bytes": 170812
+    },
+    {
+      "id": "font.bangers",
+      "name": "Bangers",
+      "category": "Comic & Pop",
+      "path": "Fonts/font_bangers.ttf",
+      "bytes": 93148
+    },
+    {
+      "id": "font.press_start_2p",
+      "name": "Press Start 2P",
+      "category": "Pixel & Retro",
+      "path": "Fonts/font_press_start_2p.ttf",
+      "bytes": 118204
+    },
+    {
+      "id": "font.permanent_marker",
+      "name": "Permanent Marker",
+      "category": "Handwritten",
+      "path": "Fonts/font_permanent_marker.ttf",
+      "bytes": 74632
+    },
+    {
+      "id": "font.pacifico",
+      "name": "Pacifico",
+      "category": "Script",
+      "path": "Fonts/font_pacifico.ttf",
+      "bytes": 329380
+    },
+    {
+      "id": "font.orbitron",
+      "name": "Orbitron",
+      "category": "Cyber & 3D",
+      "path": "Fonts/font_orbitron.ttf",
+      "bytes": 38576
+    },
+    {
+      "id": "font.oswald",
+      "name": "Oswald",
+      "category": "Editorial",
+      "path": "Fonts/font_oswald.ttf",
+      "bytes": 172088
+    },
+    {
+      "id": "font.montserrat",
+      "name": "Montserrat",
+      "category": "Modern Sans",
+      "path": "Fonts/font_montserrat.ttf",
+      "bytes": 744936
+    },
+    {
+      "id": "font.playfair_display",
+      "name": "Playfair Display",
+      "category": "Luxury Serif",
+      "path": "Fonts/font_playfair_display.ttf",
+      "bytes": 300724
+    },
+    {
+      "id": "font.space_grotesk",
+      "name": "Space Grotesk",
+      "category": "Tech Sans",
+      "path": "Fonts/font_space_grotesk.ttf",
+      "bytes": 136676
+    },
+    {
+      "id": "font.syne",
+      "name": "Syne",
+      "category": "Y2K Display",
+      "path": "Fonts/font_syne.ttf",
+      "bytes": 146980
+    }
+  ],
+  "clips": [
+    {
+      "id": "clip.light_leak_gold",
+      "name": "Golden Light Leak",
+      "category": "Animated Overlays",
+      "path": "Clips/clip_light_leak_gold.gif",
+      "bytes": 25085
+    },
+    {
+      "id": "clip.light_leak_magenta",
+      "name": "Neon Light Leak",
+      "category": "Animated Overlays",
+      "path": "Clips/clip_light_leak_magenta.gif",
+      "bytes": 25085
+    },
+    {
+      "id": "clip.bokeh_dream",
+      "name": "Dreamy Bokeh",
+      "category": "Animated Overlays",
+      "path": "Clips/clip_bokeh_dream.gif",
+      "bytes": 26300
+    },
+    {
+      "id": "clip.film_grain_35mm",
+      "name": "35mm Film Grain",
+      "category": "Animated Overlays",
+      "path": "Clips/clip_film_grain_35mm.gif",
+      "bytes": 543917
+    },
+    {
+      "id": "clip.neon_grid",
+      "name": "Synthwave Neon Grid",
+      "category": "Animated Overlays",
+      "path": "Clips/clip_neon_grid.gif",
+      "bytes": 12960
+    },
+    {
+      "id": "clip.rain_streaks",
+      "name": "Cinematic Rain",
+      "category": "Animated Overlays",
+      "path": "Clips/clip_rain_streaks.gif",
+      "bytes": 46354
+    },
+    {
+      "id": "clip.vhs_static",
+      "name": "VHS Tracking Static",
+      "category": "Animated Overlays",
+      "path": "Clips/clip_vhs_static.gif",
+      "bytes": 544002
+    },
+    {
+      "id": "clip.starfield_warp",
+      "name": "Warp Starfield",
+      "category": "Animated Overlays",
+      "path": "Clips/clip_starfield_warp.gif",
+      "bytes": 26665
+    },
+    {
+      "id": "clip.fire_embers",
+      "name": "Floating Embers",
+      "category": "Animated Overlays",
+      "path": "Clips/clip_fire_embers.gif",
+      "bytes": 24908
+    },
+    {
+      "id": "clip.prism_flare",
+      "name": "Anamorphic Prism",
+      "category": "Animated Overlays",
+      "path": "Clips/clip_prism_flare.gif",
+      "bytes": 46354
+    },
+    {
+      "id": "clip.crt_scanlines",
+      "name": "CRT Scanlines",
+      "category": "Animated Overlays",
+      "path": "Clips/clip_crt_scanlines.gif",
+      "bytes": 6565
+    },
+    {
+      "id": "clip.snow_drift",
+      "name": "Soft Snowfall",
+      "category": "Animated Overlays",
+      "path": "Clips/clip_snow_drift.gif",
+      "bytes": 26488
+    },
+    {
+      "id": "clip.confetti_burst",
+      "name": "Party Confetti",
+      "category": "Animated Overlays",
+      "path": "Clips/clip_confetti_burst.gif",
+      "bytes": 34958
+    },
+    {
+      "id": "clip.anime_speedlines",
+      "name": "Anime Speedlines",
+      "category": "Animated Overlays",
+      "path": "Clips/clip_anime_speedlines.gif",
+      "bytes": 46354
+    },
+    {
+      "id": "clip.glitch_bars",
+      "name": "Cyber Glitch Bars",
+      "category": "Animated Overlays",
+      "path": "Clips/clip_glitch_bars.gif",
+      "bytes": 409658
+    },
+    {
+      "id": "clip.aurora_wave",
+      "name": "Aurora Gradient Wave",
+      "category": "Animated Overlays",
+      "path": "Clips/clip_aurora_wave.gif",
+      "bytes": 25085
+    }
+  ],
+  "models": [
+    {
+      "id": "obj.crown_3d",
+      "name": "Royal Crown",
+      "category": "3D OBJ Props",
+      "path": "Models/model_crown_3d.obj",
+      "bytes": 1500
+    },
+    {
+      "id": "obj.crystal_obelisk",
+      "name": "Crystal Obelisk",
+      "category": "3D OBJ Props",
+      "path": "Models/model_crystal_obelisk.obj",
+      "bytes": 900
+    },
+    {
+      "id": "obj.diamond_gem",
+      "name": "Cut Diamond",
+      "category": "3D OBJ Props",
+      "path": "Models/model_diamond_gem.obj",
+      "bytes": 1199
+    },
+    {
+      "id": "obj.cyber_pillar",
+      "name": "Twisted Pillar",
+      "category": "3D OBJ Props",
+      "path": "Models/model_cyber_pillar.obj",
+      "bytes": 1200
+    },
+    {
+      "id": "obj.neon_pyramid",
+      "name": "Neon Pyramid",
+      "category": "3D OBJ Props",
+      "path": "Models/model_neon_pyramid.obj",
+      "bytes": 595
+    },
+    {
+      "id": "obj.hex_prism",
+      "name": "Hex Prism",
+      "category": "3D OBJ Props",
+      "path": "Models/model_hex_prism.obj",
+      "bytes": 899
+    },
+    {
+      "id": "obj.star_tower",
+      "name": "Twisted Star Tower",
+      "category": "3D OBJ Props",
+      "path": "Models/model_star_tower.obj",
+      "bytes": 751
+    },
+    {
+      "id": "obj.vinyl_disc",
+      "name": "3D Vinyl Disc",
+      "category": "3D OBJ Props",
+      "path": "Models/model_vinyl_disc.obj",
+      "bytes": 3599
+    },
+    {
+      "id": "obj.trophy_cup",
+      "name": "Trophy Cup",
+      "category": "3D OBJ Props",
+      "path": "Models/model_trophy_cup.obj",
+      "bytes": 1800
+    },
+    {
+      "id": "obj.portal_ring",
+      "name": "Octagon Portal",
+      "category": "3D OBJ Props",
+      "path": "Models/model_portal_ring.obj",
+      "bytes": 1199
+    },
+    {
+      "id": "obj.shard_blade",
+      "name": "Crystal Shard",
+      "category": "3D OBJ Props",
+      "path": "Models/model_shard_blade.obj",
+      "bytes": 463
+    },
+    {
+      "id": "obj.dice_cube",
+      "name": "Studio Cube",
+      "category": "3D OBJ Props",
+      "path": "Models/model_dice_cube.obj",
+      "bytes": 595
+    }
+  ]
+}

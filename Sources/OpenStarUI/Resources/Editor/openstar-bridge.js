@@ -178,6 +178,192 @@
         }
     }
 
+    async function open3DStudioModal() {
+        try {
+            const catalog = await callOpenStar('list3DShapes');
+            const shapes = catalog.shapes || [];
+            const objs = catalog.objModels || [];
+            const modes = catalog.renderModes || [];
+            const box = document.createElement('div');
+            box.className = 'os-modal';
+            box.style.cssText = 'position:fixed;inset:calc(var(--top) + 12px) 10px calc(var(--bottom) + 12px);z-index:120;background:rgba(24,26,34,.97);color:#fff;border-radius:18px;border:1px solid rgba(255,255,255,.16);display:flex;flex-direction:column;overflow:hidden;font-family:-apple-system,system-ui,sans-serif;box-shadow:0 18px 46px rgba(0,0,0,.6)';
+            box.innerHTML =
+                '<div style="display:flex;align-items:center;justify-content:space-between;padding:12px 14px;border-bottom:1px solid rgba(255,255,255,.12)">' +
+                '  <div style="font-weight:700;font-size:15px">OpenStar 3D Studio (Metal GPU)</div>' +
+                '  <button type="button" data-close style="background:rgba(255,255,255,.14);color:#fff;border:0;border-radius:10px;padding:6px 12px;font-weight:600">Done</button>' +
+                '</div>' +
+                '<div style="display:flex;justify-content:center;align-items:center;padding:10px;background:radial-gradient(circle at 50% 40%, #2a314a, #101219);min-height:190px">' +
+                '  <img data-preview style="width:184px;height:184px;object-fit:contain" alt="3D Preview">' +
+                '</div>' +
+                '<div style="padding:8px 12px;display:grid;grid-template-columns:1fr 1fr;gap:6px;font-size:12px;border-bottom:1px solid rgba(255,255,255,.1)">' +
+                '  <label>Yaw <input data-yaw type="range" min="-3.14" max="3.14" step="0.08" value="0.58" style="width:100%"></label>' +
+                '  <label>Pitch <input data-pitch type="range" min="-1.5" max="1.5" step="0.08" value="0.32" style="width:100%"></label>' +
+                '  <label>Zoom <input data-zoom type="range" min="0.55" max="1.65" step="0.05" value="1.0" style="width:100%"></label>' +
+                '  <label>Shader <select data-mode style="width:100%;background:#1e2230;color:#fff;border:1px solid rgba(255,255,255,.2);border-radius:6px;padding:3px">' +
+                modes.map(m => '<option value="' + m.id + '">' + m.name + '</option>').join('') +
+                '  </select></label>' +
+                '</div>' +
+                '<div data-grid style="flex:1;overflow:auto;padding:8px 12px;display:grid;grid-template-columns:1fr 1fr;gap:7px"></div>';
+
+            let activeShape = 'cube';
+            let activeOBJ = '';
+            const preview = box.querySelector('[data-preview]');
+            const yawEl = box.querySelector('[data-yaw]');
+            const pitchEl = box.querySelector('[data-pitch]');
+            const zoomEl = box.querySelector('[data-zoom]');
+            const modeEl = box.querySelector('[data-mode]');
+            const grid = box.querySelector('[data-grid]');
+
+            async function refresh3D() {
+                const payload = {
+                    shape: activeShape,
+                    objModelID: activeOBJ,
+                    rotX: parseFloat(pitchEl.value),
+                    rotY: parseFloat(yawEl.value),
+                    zoom: parseFloat(zoomEl.value),
+                    renderMode: parseInt(modeEl.value, 10) || 0,
+                    width: 280,
+                    height: 280
+                };
+                try {
+                    const srcCanvas = document.querySelector('canvas');
+                    if (srcCanvas && srcCanvas.width > 0) {
+                        const dataUrl = srcCanvas.toDataURL('image/jpeg', 0.78);
+                        payload.imageBase64 = dataUrl.split(',')[1] || '';
+                    }
+                } catch (_) {}
+                const res = await callOpenStar('render3DObject', payload);
+                if (res && res.dataURL) preview.src = res.dataURL;
+            }
+
+            const allEntries = shapes.map(s => ({ id: s.id, name: s.name, cat: s.category, isOBJ: false }))
+                .concat(objs.map(o => ({ id: o.id, name: o.name, cat: o.category, isOBJ: true })));
+            grid.innerHTML = allEntries.map(item =>
+                '<button type="button" data-id="' + item.id + '" data-obj="' + (item.isOBJ ? '1' : '0') + '" style="text-align:left;padding:9px 10px;border-radius:10px;border:1px solid rgba(255,255,255,.12);background:rgba(255,255,255,.06);color:#fff">' +
+                '<div style="font-size:12px;font-weight:600">' + item.name + '</div>' +
+                '<div style="font-size:10px;opacity:.65">' + item.cat + '</div></button>'
+            ).join('');
+
+            grid.addEventListener('click', ev => {
+                const btn = ev.target.closest('button[data-id]');
+                if (!btn) return;
+                if (btn.dataset.obj === '1') { activeOBJ = btn.dataset.id; activeShape = ''; }
+                else { activeShape = btn.dataset.id; activeOBJ = ''; }
+                refresh3D().catch(() => {});
+            });
+            [yawEl, pitchEl, zoomEl, modeEl].forEach(el => el.addEventListener('input', () => refresh3D().catch(() => {})));
+            box.querySelector('[data-close]').addEventListener('click', () => box.remove());
+            document.body.appendChild(box);
+            await refresh3D();
+        } catch (err) {
+            message('OpenStar 3D Studio', err.message || 'Unable to launch 3D Studio.');
+        }
+    }
+
+    async function openAssetPacksModal() {
+        try {
+            const kinds = [
+                ['sticker', 'Stickers'],
+                ['matte', 'Mattes'],
+                ['lut', '3D LUTs'],
+                ['sfx', 'SFX'],
+                ['clip', 'Clips'],
+                ['font', 'Fonts']
+            ];
+            let activeKind = 'sticker';
+            let audioEl = null;
+
+            const box = document.createElement('div');
+            box.className = 'os-modal';
+            box.style.cssText = 'position:fixed;inset:calc(var(--top) + 12px) 10px calc(var(--bottom) + 12px);z-index:120;background:rgba(24,26,34,.97);color:#fff;border-radius:18px;border:1px solid rgba(255,255,255,.16);display:flex;flex-direction:column;overflow:hidden;font-family:-apple-system,system-ui,sans-serif;box-shadow:0 18px 46px rgba(0,0,0,.6)';
+            box.innerHTML =
+                '<div style="display:flex;align-items:center;justify-content:space-between;padding:12px 14px;border-bottom:1px solid rgba(255,255,255,.12)">' +
+                '  <div style="font-weight:700;font-size:15px">OpenStar Media Packs (380+)</div>' +
+                '  <button type="button" data-close style="background:rgba(255,255,255,.14);color:#fff;border:0;border-radius:10px;padding:6px 12px;font-weight:600">Done</button>' +
+                '</div>' +
+                '<div data-tabs style="display:flex;gap:6px;overflow-x:auto;padding:8px 12px;border-bottom:1px solid rgba(255,255,255,.1)">' +
+                kinds.map(([k, label]) => '<button type="button" data-kind="' + k + '" style="flex:0 0 auto;padding:6px 11px;border-radius:999px;border:0;background:rgba(255,255,255,.12);color:#fff;font-size:12px;font-weight:600">' + label + '</button>').join('') +
+                '</div>' +
+                '<div data-preview-bar style="display:none;padding:10px 12px;background:rgba(0,0,0,.35);align-items:center;gap:10px;border-bottom:1px solid rgba(255,255,255,.1)">' +
+                '  <img data-thumb style="width:54px;height:54px;object-fit:contain;border-radius:8px;background:#111">' +
+                '  <div data-meta style="font-size:12px;flex:1"></div>' +
+                '</div>' +
+                '<div data-list style="flex:1;overflow:auto;padding:8px 12px;display:grid;grid-template-columns:1fr 1fr;gap:7px"></div>';
+
+            const listEl = box.querySelector('[data-list]');
+            const previewBar = box.querySelector('[data-preview-bar]');
+            const thumb = box.querySelector('[data-thumb]');
+            const meta = box.querySelector('[data-meta]');
+
+            async function loadTab(kind) {
+                activeKind = kind;
+                box.querySelectorAll('[data-kind]').forEach(b => {
+                    b.style.background = b.dataset.kind === kind ? '#ff3b7f' : 'rgba(255,255,255,.12)';
+                });
+                const res = await callOpenStar('listAssetCatalog', { kind, limit: 120 });
+                const items = res.items || [];
+                listEl.innerHTML = items.map(item =>
+                    '<button type="button" data-asset-id="' + item.id + '" style="text-align:left;padding:9px 10px;border-radius:10px;border:1px solid rgba(255,255,255,.12);background:rgba(255,255,255,.06);color:#fff">' +
+                    '<div style="font-size:12px;font-weight:600">' + item.name + '</div>' +
+                    '<div style="font-size:10px;opacity:.65">' + item.category + ' · ' + Math.max(1, Math.round((item.bytes || 0) / 1024)) + ' KB</div></button>'
+                ).join('');
+            }
+
+            box.querySelector('[data-tabs]').addEventListener('click', ev => {
+                const btn = ev.target.closest('button[data-kind]');
+                if (btn) loadTab(btn.dataset.kind).catch(() => {});
+            });
+
+            listEl.addEventListener('click', async ev => {
+                const btn = ev.target.closest('button[data-asset-id]');
+                if (!btn) return;
+                const id = btn.dataset.assetId;
+                try {
+                    if (activeKind === 'lut') {
+                        const srcCanvas = document.querySelector('canvas');
+                        if (srcCanvas && srcCanvas.width > 0) {
+                            const b64 = srcCanvas.toDataURL('image/jpeg', 0.8).split(',')[1] || '';
+                            const graded = await callOpenStar('applyBundledLUT', { imageBase64: b64, lutID: id, intensity: 1.0 });
+                            previewBar.style.display = 'flex';
+                            thumb.style.display = 'block';
+                            thumb.src = graded.dataURL;
+                            meta.textContent = 'Applied 3D LUT on Metal GPU: ' + id;
+                            notice('3D LUT applied on Metal GPU');
+                            return;
+                        }
+                    }
+                    const loaded = await callOpenStar('loadAssetData', { assetID: id });
+                    previewBar.style.display = 'flex';
+                    meta.textContent = loaded.name + ' (' + Math.max(1, Math.round((loaded.bytes || 0) / 1024)) + ' KB)';
+                    if (loaded.mimeType && loaded.mimeType.startsWith('image/')) {
+                        thumb.style.display = 'block';
+                        thumb.src = loaded.dataURL;
+                    } else if (loaded.mimeType === 'audio/wav') {
+                        thumb.style.display = 'none';
+                        if (audioEl) audioEl.pause();
+                        audioEl = new Audio(loaded.dataURL);
+                        audioEl.play().catch(() => {});
+                        notice('Playing SFX: ' + loaded.name);
+                    } else {
+                        thumb.style.display = 'none';
+                        notice('Loaded ' + loaded.name);
+                    }
+                } catch (e) {
+                    notice(e.message || 'Asset preview failed');
+                }
+            });
+
+            box.querySelector('[data-close]').addEventListener('click', () => {
+                if (audioEl) audioEl.pause();
+                box.remove();
+            });
+            document.body.appendChild(box);
+            await loadTab('sticker');
+        } catch (err) {
+            message('OpenStar Media Packs', err.message || 'Unable to load asset packs.');
+        }
+    }
+
     // Wrap global action() cleanly to extend menus with OpenStar native features
     const originalAction = window.action;
     if (typeof originalAction === 'function') {
@@ -194,6 +380,8 @@
                 return applyOpenStarMetalEffect(fxId, nameParts.join('|'));
             }
             if (cmd === 'osTemplates') return openTemplatesBrowser();
+            if (cmd === 'osStudio3D') return open3DStudioModal();
+            if (cmd === 'osAssetPacks') return openAssetPacksModal();
             if (cmd === 'osExportTplQR') {
                 return callOpenStar('exportTemplateQR', { templateID: arg })
                     .then(card => deliver(base64ToBlob(card.pngBase64, 'image/png'), arg.replace(/\./g, '_') + '_QR.png'))
@@ -220,6 +408,8 @@
                 }
                 if (cmd === 'presets') {
                     menu([
+                        ['osStudio3D', '3D Objects & Camera (Metal 3D)'],
+                        ['osAssetPacks', 'Stickers, Mattes, LUTs, SFX & Clips'],
                         ['osShareQR', 'Share OSQR1 QR Card', !layer()],
                         ['osImportQRPrompt', 'Import OSQR1 QR Code'],
                         ['osMegaFx', 'Browse 2,738 Metal FX'],
@@ -227,7 +417,7 @@
                         ['resetPose', 'Reset Transform', !layer()],
                         ['clearFx', 'Clear Effect', !layer()],
                         ['mirror', 'Mirror', !layer()]
-                    ], 'left:60px;top:calc(var(--top) + 43px)', 'OpenStar QR & FX');
+                    ], 'left:60px;top:calc(var(--top) + 43px)', 'OpenStar Studio');
                     return;
                 }
                 if (cmd === 'settings') {
@@ -236,6 +426,8 @@
                         ['mute', 'Preview Audio ' + (muted ? 'Off' : 'On')],
                         ['rename', 'Rename Project', !p],
                         ['restoreProject', 'Import Project'],
+                        ['osStudio3D', '3D Objects & Camera'],
+                        ['osAssetPacks', 'Media Packs (380+ Assets)'],
                         ['osEngineInfo', 'OpenStar Engine Status'],
                         ['osPurgeCaches', 'Clear Metal GPU Cache']
                     ], 'left:8px;bottom:calc(var(--bottom) + 50px)', 'Settings');

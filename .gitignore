@@ -32,3 +32,7 @@ TempMedia/
 !App/**/*.png
 !Resources/**/*.png
 !Sources/OpenStarUI/**/*.png
+!Sources/OpenStarAssets/**/*.png
+!Sources/OpenStarAssets/**/*.wav
+!Sources/OpenStarAssets/**/*.mp4
+!Sources/OpenStarAssets/**/*.m4a

@@ -5,6 +5,8 @@ import ImageIO
 import Metal
 import UIKit
 @preconcurrency import Vision
+import OpenStar3D
+import OpenStarAssets
 import OpenStarAudio
 import OpenStarCore
 import OpenStarFFmpeg
@@ -44,6 +46,8 @@ public final class OpenStarWebBridge: @unchecked Sendable {
     public let frameCache: VideoFrameSourceCache
     public let thumbnailGenerator: ThumbnailStripGenerator
     public let exporter: OpenStarVideoExporter
+    public let renderer3D: Metal3DRenderer
+    public let registeredFontCount: Int
 
     public init(renderStack: OpenStarRenderStack? = nil) throws {
         let resolved = try renderStack ?? OpenStarRenderStack()
@@ -51,6 +55,8 @@ public final class OpenStarWebBridge: @unchecked Sendable {
         self.frameCache = VideoFrameSourceCache(deviceContext: resolved.deviceContext)
         self.thumbnailGenerator = ThumbnailStripGenerator(renderStack: resolved)
         self.exporter = OpenStarVideoExporter(renderStack: resolved)
+        self.renderer3D = try Metal3DRenderer(deviceContext: resolved.deviceContext)
+        self.registeredFontCount = OpenStarAssetCatalog.registerAllBundledFonts()
     }
 
     /// Reclaims all GPU, Vision, thumbnail, and video frame caches (call on iOS memory warnings).
@@ -160,6 +166,10 @@ public final class OpenStarWebBridge: @unchecked Sendable {
                 "megaEffectCount": MegaEffectLibrary.totalCount,
                 "templateCount": MultiLayerTemplateLibrary.totalCount,
                 "blendModeCount": BlendMode.allCases.count,
+                "shape3DCount": Mesh3DShape.allCases.count,
+                "preset3DCount": Scene3DPresetLibrary.allPresets.count,
+                "registeredFontCount": registeredFontCount,
+                "assetCounts": OpenStarAssetCatalog.summaryCounts,
                 "ffmpegLinked": FFmpegEngine.isLinked,
                 "ffmpegVersion": FFmpegEngine.ffmpegVersion,
                 "schemaVersion": OpenStarSchemaVersion.current.semanticString
@@ -359,6 +369,157 @@ public final class OpenStarWebBridge: @unchecked Sendable {
                 "times": beats.markers.map { $0.time.seconds }
             ]
 
+        case "list3DShapes":
+            let shapes: [[String: Any]] = Mesh3DShape.allCases.map { s in
+                ["id": s.rawValue, "name": s.displayName, "category": s.category]
+            }
+            let objProps: [[String: Any]] = OpenStarAssetCatalog.items(of: .model).map { m in
+                ["id": m.id, "name": m.name, "category": m.category, "bytes": m.bytes]
+            }
+            let modes: [[String: Any]] = RenderMode3D.allCases.map { rm in
+                ["id": rm.rawValue, "name": rm.displayName]
+            }
+            return [
+                "shapes": shapes,
+                "objModels": objProps,
+                "renderModes": modes,
+                "presetCount": Scene3DPresetLibrary.allPresets.count
+            ]
+
+        case "render3DObject":
+            let shapeRaw = (payload["shape"] as? String) ?? Mesh3DShape.cube.rawValue
+            let objModelID = payload["objModelID"] as? String
+            let rotX = Float((payload["rotX"] as? Double) ?? 0.32)
+            let rotY = Float((payload["rotY"] as? Double) ?? 0.58)
+            let rotZ = Float((payload["rotZ"] as? Double) ?? 0.0)
+            let zoom = Float((payload["zoom"] as? Double) ?? 1.0)
+            let fov = Float((payload["fov"] as? Double) ?? 46.0)
+            let modeRaw = (payload["renderMode"] as? Int) ?? 0
+            let timeSec = Float((payload["timeSeconds"] as? Double) ?? 0.0)
+            let width = Swift.min(Swift.max((payload["width"] as? Int) ?? 384, 64), 1024)
+            let height = Swift.min(Swift.max((payload["height"] as? Int) ?? 384, 64), 1024)
+
+            let sourceImageData: Data?
+            if let imgB64 = payload["imageBase64"] as? String, !imgB64.isEmpty {
+                sourceImageData = Data(base64Encoded: imgB64)
+            } else {
+                sourceImageData = nil
+            }
+
+            let transform = Transform3D(
+                rotationX: rotX,
+                rotationY: rotY,
+                rotationZ: rotZ,
+                scaleX: zoom,
+                scaleY: zoom,
+                scaleZ: zoom
+            )
+            let camera = Camera3D(distance: 3.15, fovDegrees: fov)
+            let material = Material3D(mode: RenderMode3D(rawValue: modeRaw) ?? .textured)
+
+            let pngData: Data
+            let triCount: Int
+            if let objModelID, !objModelID.isEmpty,
+               let found = OpenStarAssetCatalog.item(id: objModelID),
+               let objData = OpenStarAssetCatalog.data(for: found.item),
+               let objText = String(data: objData, encoding: .utf8) {
+                let mesh = MeshGenerator3D.loadOBJ(from: objText, name: found.item.name)
+                triCount = mesh.triangleCount
+                let tex = try renderer3D.renderToTexture(
+                    mesh: mesh,
+                    albedoTexture: nil,
+                    transform: transform,
+                    camera: camera,
+                    material: material,
+                    width: width,
+                    height: height,
+                    timeSeconds: timeSec
+                )
+                pngData = try encodeTexturePNG(tex)
+            } else {
+                let shape = Mesh3DShape(rawValue: shapeRaw) ?? .cube
+                let mesh = MeshGenerator3D.makeMesh(for: shape, timeSeconds: timeSec)
+                triCount = mesh.triangleCount
+                pngData = try renderer3D.renderShapeToPNG(
+                    shape: shape,
+                    sourceImageData: sourceImageData,
+                    transform: transform,
+                    camera: camera,
+                    material: material,
+                    width: width,
+                    height: height,
+                    timeSeconds: timeSec
+                )
+            }
+            return [
+                "dataURL": "data:image/png;base64,\(pngData.base64EncodedString())",
+                "width": width,
+                "height": height,
+                "triangleCount": triCount
+            ]
+
+        case "listAssetCatalog":
+            let kindRaw = (payload["kind"] as? String) ?? OpenStarAssetKind.sticker.rawValue
+            let kind = OpenStarAssetKind(rawValue: kindRaw) ?? .sticker
+            let query = (payload["query"] as? String) ?? ""
+            let category = payload["category"] as? String
+            let limit = Swift.min(Swift.max((payload["limit"] as? Int) ?? 80, 1), 250)
+            let items = OpenStarAssetCatalog.search(kind: kind, query: query, category: category, limit: limit)
+            let serialized: [[String: Any]] = items.map { entry in
+                var dict: [String: Any] = [
+                    "id": entry.id,
+                    "name": entry.name,
+                    "category": entry.category,
+                    "bytes": entry.bytes,
+                    "mimeType": kind.mimeType
+                ]
+                if let dur = entry.durationSeconds {
+                    dict["durationSeconds"] = dur
+                }
+                return dict
+            }
+            return [
+                "kind": kind.rawValue,
+                "counts": OpenStarAssetCatalog.summaryCounts,
+                "items": serialized
+            ]
+
+        case "loadAssetData":
+            guard let assetID = payload["assetID"] as? String,
+                  let found = OpenStarAssetCatalog.item(id: assetID),
+                  let bytes = OpenStarAssetCatalog.data(for: found.item) else {
+                throw OpenStarUIError.invalidPayload("Bundled asset not found.")
+            }
+            return [
+                "id": found.item.id,
+                "name": found.item.name,
+                "kind": found.kind.rawValue,
+                "mimeType": found.kind.mimeType,
+                "bytes": bytes.count,
+                "dataURL": "data:\(found.kind.mimeType);base64,\(bytes.base64EncodedString())"
+            ]
+
+        case "applyBundledLUT":
+            guard let imageB64 = payload["imageBase64"] as? String,
+                  let lutID = payload["lutID"] as? String,
+                  let rawImageData = Data(base64Encoded: imageB64),
+                  let found = OpenStarAssetCatalog.item(id: lutID),
+                  let lutURL = OpenStarAssetCatalog.url(for: found.item) else {
+                throw OpenStarUIError.invalidPayload("Expected 'imageBase64' and valid bundled 'lutID'.")
+            }
+            let intensity = (payload["intensity"] as? Double) ?? 1.0
+            let parsedLUT = try CubeLUTParser.parse(fileURL: lutURL)
+            let tempAssetID = AssetID()
+            _ = try renderStack.effectPipeline.lutCache.register(assetID: tempAssetID, lut: parsedLUT)
+            var lutEffect = EffectCatalog.makeInstance(of: .lut3DImporter)
+            lutEffect.setBaseValue(.lutReference(tempAssetID), for: "lutAsset")
+            lutEffect.setBaseValue(.scalar(intensity), for: "intensity")
+            return try renderCustomEffectsPreview(
+                imageData: rawImageData,
+                effects: [lutEffect],
+                timeSeconds: 0.0
+            )
+
         case "purgeCaches":
             purgeMemoryCaches()
             return ["purged": true]
@@ -376,10 +537,6 @@ public final class OpenStarWebBridge: @unchecked Sendable {
         timeSeconds: Double,
         mixOverride: Double?
     ) throws -> [String: Any] {
-        guard let uiImage = UIImage(data: imageData), let cgImage = uiImage.cgImage else {
-            throw OpenStarUIError.invalidPayload("Unable to decode input image bytes.")
-        }
-
         var stages = MegaEffectLibrary.instantiate(entryID: effectLibraryID, duration: MediaTime(seconds: 2.0))
         if stages.isEmpty, let atomic = EffectIdentifier(rawValue: effectLibraryID) {
             stages = [EffectCatalog.makeInstance(of: atomic)]
@@ -392,6 +549,17 @@ public final class OpenStarWebBridge: @unchecked Sendable {
             for idx in stages.indices {
                 stages[idx].mix = AnimatableProperty(baseValue: clamped)
             }
+        }
+        return try renderCustomEffectsPreview(imageData: imageData, effects: stages, timeSeconds: timeSeconds)
+    }
+
+    private func renderCustomEffectsPreview(
+        imageData: Data,
+        effects stages: [EffectInstance],
+        timeSeconds: Double
+    ) throws -> [String: Any] {
+        guard let uiImage = UIImage(data: imageData), let cgImage = uiImage.cgImage else {
+            throw OpenStarUIError.invalidPayload("Unable to decode input image bytes.")
         }
 
         let inputTex = try frameCache.uploadCGImageToPrivateTexture(cgImage)
@@ -480,5 +648,32 @@ public final class OpenStarWebBridge: @unchecked Sendable {
             "height": height,
             "stageCount": stages.count
         ]
+    }
+
+    private func encodeTexturePNG(_ texture: any MTLTexture) throws -> Data {
+        let w = texture.width
+        let h = texture.height
+        let bpr = w * 4
+        var bytes = [UInt8](repeating: 0, count: bpr * h)
+        texture.getBytes(&bytes, bytesPerRow: bpr, from: MTLRegionMake2D(0, 0, w, h), mipmapLevel: 0)
+        let cs = CGColorSpaceCreateDeviceRGB()
+        guard let provider = CGDataProvider(data: Data(bytes) as CFData),
+              let cg = CGImage(
+                width: w,
+                height: h,
+                bitsPerComponent: 8,
+                bitsPerPixel: 32,
+                bytesPerRow: bpr,
+                space: cs,
+                bitmapInfo: CGBitmapInfo(rawValue: CGImageAlphaInfo.last.rawValue),
+                provider: provider,
+                decode: nil,
+                shouldInterpolate: true,
+                intent: .defaultIntent
+              ),
+              let png = UIImage(cgImage: cg).pngData() else {
+            throw OpenStarUIError.metalRenderUnavailable("Failed to encode 3D Metal texture PNG.")
+        }
+        return png
     }
 }

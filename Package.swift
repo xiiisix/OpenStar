@@ -47,6 +47,14 @@ let package = Package(
             targets: ["OpenStarStudio"]
         ),
         .library(
+            name: "OpenStar3D",
+            targets: ["OpenStar3D"]
+        ),
+        .library(
+            name: "OpenStarAssets",
+            targets: ["OpenStarAssets"]
+        ),
+        .library(
             name: "OpenStarUI",
             targets: ["OpenStarUI"]
         )
@@ -165,6 +173,28 @@ let package = Package(
             ]
         ),
         .target(
+            name: "OpenStar3D",
+            dependencies: ["OpenStarCore", "OpenStarMetal"],
+            resources: [
+                .process("Shaders")
+            ],
+            swiftSettings: [
+                .swiftLanguageMode(.v6),
+                .enableUpcomingFeature("ExistentialAny")
+            ]
+        ),
+        .target(
+            name: "OpenStarAssets",
+            dependencies: [],
+            resources: [
+                .copy("Resources")
+            ],
+            swiftSettings: [
+                .swiftLanguageMode(.v6),
+                .enableUpcomingFeature("ExistentialAny")
+            ]
+        ),
+        .target(
             name: "OpenStarUI",
             dependencies: [
                 "OpenStarCore",
@@ -175,7 +205,9 @@ let package = Package(
                 "OpenStarVision",
                 "OpenStarAudio",
                 "OpenStarFFmpeg",
-                "OpenStarStudio"
+                "OpenStarStudio",
+                "OpenStar3D",
+                "OpenStarAssets"
             ],
             resources: [
                 .copy("Resources/Editor")
@@ -183,6 +215,19 @@ let package = Package(
             swiftSettings: [
                 .swiftLanguageMode(.v6),
                 .enableUpcomingFeature("ExistentialAny")
+            ]
+        ),
+        .testTarget(
+            name: "OpenStar3DAndAssetsTests",
+            dependencies: [
+                "OpenStar3D",
+                "OpenStarAssets",
+                "OpenStarMetal",
+                "OpenStarShaders",
+                "OpenStarStudio"
+            ],
+            swiftSettings: [
+                .swiftLanguageMode(.v6)
             ]
         ),
         .testTarget(
