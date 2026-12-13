@@ -232,8 +232,8 @@ async function toolAction(cmd,arg){
         if(arg==='cameraSettings'){menu([['tool:switchCamera','Switch Camera']],'left:8px;top:calc(var(--top) + 44px)');return;}
         if(arg==='switchCamera'){clearPanel();stopCameraPreview(t);t.facing=t.facing==='user'?'environment':'user';startCameraPreview(t);return;}
         if(arg==='effects'){
-            const mix=screen==='mix',items=mix?['Blend','Dissolve','Slide']:['Custom Coloring','Geometry'];
-            menu(items.map(v=>['toolOption:'+(mix?'mix':'tab')+'|'+v,v]),'left:8px;bottom:calc(var(--bottom) + 86px)',toolTitles[screen]);return;
+            const mix=screen==='mix',items=mix?['Amazing Multi-Panel Mixer','Totally Terrific Transitions','Trippy Transitions','Shape Shifting Transitions','Color Morph Transitions','Wild Warp Transitions','Motion Blur Transitions','Fabulous 3D Transitions','Boogie Boxes','Boogie Box Transitions','More Boogie Boxes','Blends and Light Leaks','Light Leak Transitions']:['Custom Coloring','Geometry'];
+            menu(items.map(v=>['toolOption:'+(mix?'mix':'tab')+'|'+v,v]),'left:8px;bottom:calc(var(--bottom) + 86px)',mix?'':toolTitles[screen]);return;
         }
         if(arg==='info'){
             const help={velocity:'Drag a point up or down to change playback speed. Scrub to another frame and tap + to add a point.',timing:'Drag the upper markers to choose source frames. Drag a lower marker to move its position in the edited clip.',mix:'Tap + to choose the second clip. Use the lower-left arrow to select a transition.',transform:'Choose an effect and tap Edit to adjust it.',motion:'Choose Fixed to keep the scene length, or Flexible on the final scene to change its length.',importPhoto:'Choose a photo, then set its framing and duration.',importVideo:'Scrub the video and tap Set Start or Set End to select the section to import.',record:'Tap Rec New to open the camera. After recording, select the section to import.'};

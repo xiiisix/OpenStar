@@ -586,39 +586,212 @@
     function openVideoStarSettings() {
         const prefs = loadPrefs();
         const accents = [['#af126f', 'Classic Pink'], ['#e11d48', 'Neon Rose'], ['#007aff', 'Electric Blue'], ['#7c3aed', 'Cyber Purple'], ['#111827', 'Graphite']];
+        const previewKeys = [
+            ['mergePreview', 'Merge Preview', 'Show preview after Merge'],
+            ['splitPreview', 'Split Preview', 'Show preview after Split'],
+            ['multiPreview', 'Multi-Layer Preview', 'Show preview in Multi-Layer on create'],
+            ['mixPreview', 'Clip Mixer Preview', 'Show preview in Clip Mixer on create'],
+            ['transformPreview', 'Clip Transformer Preview', 'Show preview in Clip Transformer on create'],
+            ['timePreview', 'Time Mapper Preview', 'Show preview in Time Mapper on create'],
+            ['velPreview', 'Velocity Preview', 'Show preview in Velocity Mapper on create']
+        ];
         const box = document.createElement('div');
         box.className = 'vs-sheet';
+        box.style.background = '#f2f2f7';
         box.innerHTML =
-            '<div class="vs-sheet-head"><strong>Video Star Settings</strong><button type="button" data-close>Done</button></div>' +
-            '<div style="flex:1;overflow:auto">' +
-            '  <div class="vs-setting-row"><span>Accent Theme</span><div style="display:flex;gap:6px">' +
-            accents.map(([hex, name]) => '<button type="button" data-accent="' + hex + '" title="' + name + '" style="width:24px;height:24px;border-radius:50%;background:' + hex + ';border:' + (prefs.accent === hex ? '2.5px solid #000' : '1px solid #ccc') + '"></button>').join('') +
-            '  </div></div>' +
-            '  <div class="vs-setting-row"><span>Preview Audio</span><button type="button" data-toggle-audio style="padding:5px 12px;border-radius:7px;border:1px solid #ccc;font-weight:650">' + (muted ? 'Off' : 'On') + '</button></div>' +
-            '  <div class="vs-setting-row"><span>Transparency Grid</span><button type="button" data-toggle-grid style="padding:5px 12px;border-radius:7px;border:1px solid #ccc;font-weight:650">' + (grid ? 'On' : 'Off') + '</button></div>' +
-            '  <div class="vs-setting-row"><span>Export Resolution</span><select data-res style="padding:5px 8px;border-radius:7px;border:1px solid #ccc">' +
-            ['720p', '1080p', '4K'].map(r => '<option value="' + r + '"' + (prefs.resolution === r ? ' selected' : '') + '>' + r + '</option>').join('') +
-            '  </select></div>' +
-            '  <div class="vs-setting-row"><span>Default Frame Rate</span><select data-fps style="padding:5px 8px;border-radius:7px;border:1px solid #ccc">' +
-            [24, 30, 60].map(f => '<option value="' + f + '"' + (Number(prefs.fps) === f ? ' selected' : '') + '>' + f + ' fps</option>').join('') +
-            '  </select></div>' +
-            '  <div class="vs-setting-row" style="flex-direction:column;align-items:stretch;gap:6px"><span>GIPHY API Key (optional)</span><input data-giphy-key type="text" value="' + (prefs.giphyKey || '') + '" placeholder="Uses default key if blank" style="padding:7px 9px;border-radius:7px;border:1px solid #ccc;font-size:13px"></div>' +
-            '  <div class="vs-setting-row"><button type="button" data-engine style="color:var(--ink,#af126f);font-weight:650">Engine & FFmpeg Status</button><button type="button" data-purge style="color:#d93025;font-weight:650">Clear GPU Cache</button></div>' +
+            '<div class="vs-sheet-head" style="justify-content:flex-start;gap:12px">' +
+            '  <button type="button" data-close style="background:transparent;color:#1d1d1f;font-size:24px;padding:0 6px;line-height:1">×</button>' +
+            '  <strong style="color:#1d1d1f">Settings</strong>' +
+            '</div>' +
+            '<div style="flex:1;overflow:auto;padding-bottom:24px">' +
+            '  <div class="vs-group">' +
+            '    <div class="vs-setting-row"><div><div>Language</div><div style="font-size:11px;color:#8e8e93">Language to use in the app</div></div><button type="button" class="vs-pill-btn">Default</button></div>' +
+            '    <div class="vs-setting-row"><div><div>Appearance</div><div style="font-size:11px;color:#8e8e93">Tap to change button color and background</div></div><button type="button" data-cycle-accent class="vs-appearance-dot" title="Cycle accent color"></button></div>' +
+            '    <div class="vs-setting-row"><div><div>Lock in Landscape</div><div style="font-size:11px;color:#8e8e93">Keep app in landscape orientation</div></div><button type="button" data-pref-toggle="lockLandscape" class="vs-toggle ' + (prefs.lockLandscape ? 'on' : '') + '"></button></div>' +
+            '  </div>' +
+            '  <div class="vs-group">' +
+            '    <div class="vs-setting-row"><div><div>Release notes</div><div style="font-size:11px;color:#8e8e93">What\'s new in each update</div></div><button type="button" data-engine class="vs-pill-btn">Notes</button></div>' +
+            '  </div>' +
+            '  <div class="vs-group">' +
+            '    <div class="vs-setting-row"><div><div>Downloads Manager</div><div style="font-size:11px;color:#8e8e93">Review and manage downloaded content (380 bundled)</div></div><button type="button" data-packs class="vs-pill-btn">Details</button></div>' +
+            '    <div class="vs-setting-row"><div><div>Temporary File Space</div><div style="font-size:11px;color:#8e8e93">Metal GPU & video frame caches</div></div><button type="button" data-purge class="vs-pill-btn">Delete</button></div>' +
+            '  </div>' +
+            '  <div class="vs-group">' +
+            '    <div class="vs-setting-row" style="flex-direction:column;align-items:stretch;gap:6px"><div>Sound FX Volume</div><input data-sfx-vol type="range" min="0" max="100" value="' + (prefs.sfxVol ?? 75) + '"><div style="font-size:11px;color:#8e8e93">Loudness of button clicks and countdown</div></div>' +
+            '    <div class="vs-setting-row"><div><div>Button Sound</div><div style="font-size:11px;color:#8e8e93">Select a button click sound</div></div><button type="button" class="vs-pill-btn">Default</button></div>' +
+            '    <div class="vs-setting-row"><div><div>Button Feel</div><div style="font-size:11px;color:#8e8e93">How much haptic \'bump\' to use on button taps</div></div><div class="axis-seg">' +
+            ['OFF', '•', '••', '•••'].map((lbl, i) => '<button type="button" data-haptic="' + i + '" class="' + ((prefs.haptic ?? 1) === i ? 'active' : '') + '">' + lbl + '</button>').join('') +
+            '    </div></div>' +
+            '  </div>' +
+            '  <div class="vs-group">' +
+            previewKeys.map(([k, title, sub]) =>
+                '<div class="vs-setting-row"><div><div>' + title + '</div><div style="font-size:11px;color:#8e8e93">' + sub + '</div></div><button type="button" data-pref-toggle="' + k + '" class="vs-toggle ' + (prefs[k] !== false ? 'on' : '') + '"></button></div>'
+            ).join('') +
+            '  </div>' +
+            '  <div class="vs-group">' +
+            '    <div class="vs-setting-row"><div><div>Show Export Options</div><div style="font-size:11px;color:#8e8e93">Non-square projects can be exported with black or white background</div></div><button type="button" data-pref-toggle="showExportOptions" class="vs-toggle ' + (prefs.showExportOptions ? 'on' : '') + '"></button></div>' +
+            '    <div class="vs-setting-row"><div><div>Preview Audio</div><div style="font-size:11px;color:#8e8e93">Enable audio during timeline preview</div></div><button type="button" data-toggle-audio class="vs-toggle ' + (!muted ? 'on' : '') + '"></button></div>' +
+            '    <div class="vs-setting-row" style="flex-direction:column;align-items:stretch;gap:6px"><div>GIPHY API Key (optional)</div><input data-giphy-key type="text" value="' + (prefs.giphyKey || '') + '" placeholder="Uses default key if blank" style="padding:7px 9px;border-radius:7px;border:1px solid #d4d4d8;font-size:13px"></div>' +
+            '  </div>' +
             '</div>';
-        box.querySelectorAll('[data-accent]').forEach(b => b.addEventListener('click', () => {
-            prefs.accent = b.dataset.accent;
+
+        box.querySelector('[data-cycle-accent]').addEventListener('click', () => {
+            const idx = accents.findIndex(([hex]) => hex === prefs.accent);
+            prefs.accent = accents[(idx + 1) % accents.length][0];
             applyPrefs(prefs);
             box.remove();
             openVideoStarSettings();
+        });
+        box.querySelectorAll('[data-pref-toggle]').forEach(btn => btn.addEventListener('click', () => {
+            const k = btn.dataset.prefToggle;
+            prefs[k] = !(prefs[k] !== false && k.endsWith('Preview') ? true : !!prefs[k]);
+            btn.classList.toggle('on', !!prefs[k]);
+            applyPrefs(prefs);
         }));
-        box.querySelector('[data-toggle-audio]').addEventListener('click', e => { muted = !muted; e.target.textContent = muted ? 'Off' : 'On'; });
-        box.querySelector('[data-toggle-grid]').addEventListener('click', e => { grid = !grid; e.target.textContent = grid ? 'On' : 'Off'; render(); });
-        box.querySelector('[data-res]').addEventListener('change', e => { prefs.resolution = e.target.value; applyPrefs(prefs); });
-        box.querySelector('[data-fps]').addEventListener('change', e => { prefs.fps = Number(e.target.value); applyPrefs(prefs); });
+        box.querySelectorAll('[data-haptic]').forEach(btn => btn.addEventListener('click', () => {
+            prefs.haptic = Number(btn.dataset.haptic);
+            applyPrefs(prefs);
+            box.querySelectorAll('[data-haptic]').forEach(b => b.classList.toggle('active', Number(b.dataset.haptic) === prefs.haptic));
+        }));
+        box.querySelector('[data-sfx-vol]').addEventListener('input', e => { prefs.sfxVol = Number(e.target.value); applyPrefs(prefs); });
+        box.querySelector('[data-toggle-audio]').addEventListener('click', e => { muted = !muted; e.target.classList.toggle('on', !muted); });
         box.querySelector('[data-giphy-key]').addEventListener('change', e => { prefs.giphyKey = e.target.value.trim(); applyPrefs(prefs); });
         box.querySelector('[data-engine]').addEventListener('click', () => { box.remove(); showEngineStatus(); });
-        box.querySelector('[data-purge]').addEventListener('click', () => { callOpenStar('purgeCaches').then(() => notice('Cleared Metal GPU cache')).catch(() => {}); });
+        box.querySelector('[data-packs]').addEventListener('click', () => { box.remove(); openAssetPacksModal('sticker'); });
+        box.querySelector('[data-purge]').addEventListener('click', () => { callOpenStar('purgeCaches').then(() => notice('Temporary cache cleared')).catch(() => {}); });
         box.querySelector('[data-close]').addEventListener('click', () => box.remove());
+        document.body.appendChild(box);
+    }
+
+    function openParamLabModal() {
+        const lyr = (typeof layer === 'function') ? layer() : null;
+        if (!lyr) return;
+        const box = document.createElement('div');
+        box.className = 'vs-sheet';
+        box.innerHTML =
+            '<div class="vs-sheet-head"><button type="button" data-close style="background:transparent;color:var(--ink,#af126f)">Cancel</button><strong>' + (lyr.fx || 'Effect Parameters') + '</strong><button type="button" data-done>Done</button></div>' +
+            '<div style="flex:1;overflow:auto;padding:12px">' +
+            [['Intensity', 'fxMix', lyr.fxMix ?? 100], ['Density', 'fxDensity', lyr.fxDensity ?? 50], ['Speed', 'fxSpeed', lyr.fxSpeed ?? 50], ['Modulation', 'fxMod', lyr.fxMod ?? 0]].map(([lbl, key, val]) =>
+                '<div class="vs-group" style="padding:10px 12px"><div style="display:flex;justify-content:space-between;font-size:13px;font-weight:600;margin-bottom:6px"><span>' + lbl + '</span><output data-out="' + key + '">' + Math.round(val) + '%</output></div><input type="range" data-pkey="' + key + '" min="0" max="100" value="' + val + '" style="width:100%"></div>'
+            ).join('') +
+            '</div>';
+        box.querySelectorAll('[data-pkey]').forEach(inp => inp.addEventListener('input', () => {
+            const k = inp.dataset.pkey, v = Number(inp.value);
+            lyr[k] = v;
+            const o = box.querySelector('[data-out="' + k + '"]');
+            if (o) o.textContent = Math.round(v) + '%';
+            if (k === 'fxMix') triggerLiveMetalLayerEffect(lyr.fx || '');
+        }));
+        box.querySelector('[data-close]').addEventListener('click', () => box.remove());
+        box.querySelector('[data-done]').addEventListener('click', () => { render(); box.remove(); });
+        document.body.appendChild(box);
+    }
+
+    function openDrawLayerSheet() {
+        const box = document.createElement('div');
+        box.className = 'vs-sheet';
+        box.innerHTML =
+            '<div class="vs-sheet-head"><button type="button" data-close style="background:transparent;color:var(--ink,#af126f)">‹ Back</button><strong>Draw</strong><button type="button" data-save>Done</button></div>' +
+            '<div style="flex:1;display:flex;align-items:center;justify-content:center;background:#e9e9ee;padding:12px">' +
+            '  <canvas data-draw width="320" height="320" class="checker" style="width:290px;height:290px;border-radius:8px;touch-action:none;border:1px solid #ccc"></canvas>' +
+            '</div>' +
+            '<div style="padding:10px 12px;background:#fff;border-top:1px solid #d9d9de;display:flex;align-items:center;justify-content:space-around">' +
+            '  <button type="button" data-undo class="vs-pill-btn">↶ Undo</button>' +
+            '  <input data-col type="color" value="#1e40ff" style="width:36px;height:36px;border:0;border-radius:8px">' +
+            '  <input data-size type="range" min="2" max="24" value="7" style="width:90px">' +
+            '  <button type="button" data-clear class="vs-pill-btn">Clear</button>' +
+            '</div>';
+        const cvs = box.querySelector('[data-draw]');
+        const ctx = cvs.getContext('2d');
+        const colEl = box.querySelector('[data-col]');
+        const szEl = box.querySelector('[data-size]');
+        const history = [];
+        let drawing = false;
+
+        function pt(e) {
+            const r = cvs.getBoundingClientRect();
+            return [(e.clientX - r.left) * (cvs.width / r.width), (e.clientY - r.top) * (cvs.height / r.height)];
+        }
+        cvs.addEventListener('pointerdown', e => {
+            cvs.setPointerCapture(e.pointerId);
+            history.push(cvs.toDataURL());
+            drawing = true;
+            const [x, y] = pt(e);
+            ctx.beginPath();
+            ctx.moveTo(x, y);
+            ctx.strokeStyle = colEl.value;
+            ctx.lineWidth = Number(szEl.value);
+            ctx.lineCap = 'round';
+            ctx.lineJoin = 'round';
+        });
+        cvs.addEventListener('pointermove', e => {
+            if (!drawing) return;
+            const [x, y] = pt(e);
+            ctx.lineTo(x, y);
+            ctx.stroke();
+        });
+        cvs.addEventListener('pointerup', () => { drawing = false; });
+        box.querySelector('[data-undo]').addEventListener('click', () => {
+            const prev = history.pop();
+            ctx.clearRect(0, 0, cvs.width, cvs.height);
+            if (prev) { const im = new Image(); im.onload = () => ctx.drawImage(im, 0, 0); im.src = prev; }
+        });
+        box.querySelector('[data-clear]').addEventListener('click', () => { history.push(cvs.toDataURL()); ctx.clearRect(0, 0, cvs.width, cvs.height); });
+        box.querySelector('[data-close]').addEventListener('click', () => box.remove());
+        box.querySelector('[data-save]').addEventListener('click', () => {
+            if (typeof draft !== 'undefined' && draft) {
+                colorLayer('photo', { title: 'Drawing', osRenderedDataURL: cvs.toDataURL('image/png') });
+                notice('Drawing added to Layer ' + (li + 1));
+            }
+            box.remove();
+        });
+        document.body.appendChild(box);
+    }
+
+    function openZapsSheet() {
+        const categories = [
+            ['Electric', ['Plasma Ring', 'Arc Bolt', 'Spark Burst', 'Lightning Web', 'Static Ring', 'Pulse Arc']],
+            ['Energy', ['Star Flash', 'Solar Nova', 'Gold Rays', 'Energy Wave', 'Shockwave', 'Comet Trail']],
+            ['Fire', ['Flame Burst', 'Ember Ring', 'Fire Arc', 'Blaze Whip', 'Phoenix Spark', 'Inferno']],
+            ['Marquees', ['Neon Rect', 'Rounded Box', 'Oval Frame', 'Circle Glow', 'Triangle Frame', 'Double Border']]
+        ];
+        let setNum = 1;
+        const box = document.createElement('div');
+        box.className = 'vs-sheet';
+        box.innerHTML =
+            '<div class="vs-sheet-head"><button type="button" data-close style="background:transparent;color:var(--ink,#af126f)">Cancel</button><strong>Select Zap</strong><button type="button" data-close2>Done</button></div>' +
+            '<div style="display:flex;justify-content:center;padding:8px;background:#fff;border-bottom:1px solid #d9d9de"><div class="axis-seg"><button type="button" data-set="1" class="active">Zaps! #1</button><button type="button" data-set="2">Zaps! #2</button></div></div>' +
+            '<div data-body style="flex:1;overflow:auto"></div>';
+        const body = box.querySelector('[data-body]');
+        function renderZaps() {
+            const slice = setNum === 1 ? categories.slice(0, 2) : categories.slice(2);
+            body.innerHTML = slice.map(([cat, names]) =>
+                '<div style="padding:6px 12px;font-size:12px;font-weight:700;color:#666;background:#e5e5ea">' + cat + '</div>' +
+                '<div class="zap-grid">' + names.map((n, idx) => '<button type="button" class="zap-tile" data-zap="' + n + '" data-idx="' + (idx + 1) + '">' + n + '</button>').join('') + '</div>'
+            ).join('');
+        }
+        box.querySelectorAll('[data-set]').forEach(b => b.addEventListener('click', () => {
+            setNum = Number(b.dataset.set);
+            box.querySelectorAll('[data-set]').forEach(x => x.classList.toggle('active', Number(x.dataset.set) === setNum));
+            renderZaps();
+        }));
+        body.addEventListener('click', async ev => {
+            const btn = ev.target.closest('[data-zap]');
+            if (!btn) return;
+            const res = await callOpenStar('listAssetCatalog', { kind: 'sticker', query: 'neon', limit: 20 }).catch(() => null);
+            const pick = res?.items?.[Number(btn.dataset.idx) % (res?.items?.length || 1)];
+            if (pick) {
+                const loaded = await callOpenStar('loadAssetData', { assetID: pick.id });
+                if (loaded?.dataURL && typeof draft !== 'undefined' && draft) {
+                    colorLayer('photo', { title: btn.dataset.zap, osRenderedDataURL: loaded.dataURL });
+                    notice('Added Zap: ' + btn.dataset.zap);
+                    box.remove();
+                }
+            }
+        });
+        box.querySelector('[data-close]').addEventListener('click', () => box.remove());
+        box.querySelector('[data-close2]').addEventListener('click', () => box.remove());
+        renderZaps();
         document.body.appendChild(box);
     }
 
@@ -640,6 +813,7 @@
             if (cmd === 'osTemplates') return openTemplatesBrowser();
             if (cmd === 'osStudio3D') return open3DStudioModal();
             if (cmd === 'osAssetPacks') return openAssetPacksModal(arg || 'sticker');
+            if (cmd === 'osParamLab') return openParamLabModal();
             if (cmd === 'clearFx' && layer()) { delete layer().osRenderedDataURL; }
             if (cmd === 'fx') {
                 const res = originalAction(a);
@@ -647,7 +821,9 @@
                 return res;
             }
             if (cmd === 'source' && nativeHandler()) {
-                if (arg === 'Stickers' || arg === 'Overlay' || arg === 'Zaps!') { clearPanel(); return openAssetPacksModal('sticker'); }
+                if (arg === 'Draw') { clearPanel(); return openDrawLayerSheet(); }
+                if (arg === 'Zaps!') { clearPanel(); return openZapsSheet(); }
+                if (arg === 'Overlay') { clearPanel(); return openAssetPacksModal('sticker'); }
                 if (arg === 'Particles') { clearPanel(); return openAssetPacksModal('clip'); }
                 if (arg === 'GIF') { clearPanel(); return openGiphyPicker(); }
                 if (arg === '3D Object') { clearPanel(); return open3DStudioModal(); }

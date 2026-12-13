@@ -174,7 +174,7 @@ function materials(s,t){return s.layers.map((l,i)=>l&&l.active?isVolume(l)?volum
 function composition(s,t,mini=false){if(!s)return '';return '<div class="coverbox" style="background:'+s.color+';filter:'+quickFilter(s.quickEffect)+'">'+(s.layerCanvas?'':mediaHTML(s,mini))+materials(s,t)+'</div>';}
 function home(){
  const p=project();
- return '<header class="home-head bar"><img class="wordmark" src="'+asset('wordmark.png')+'" alt="Video Star"><div class="actions">'+icon('libraryInfo','Effect library','bag')+'<i class="spacer"></i>'+icon('audio','Audio','music')+icon('newProject','New project','plus')+'</div></header>'+
+ return '<header class="home-head bar"><img class="wordmark" src="'+asset('wordmark.png')+'" alt="Video Star"><div class="actions">'+icon('insiderInfo','Video Star Insider','heart')+icon('libraryInfo','Effect library','bag')+'<i class="spacer"></i>'+icon('audio','Audio','music')+icon('newProject','New project','plus')+'</div></header>'+
  '<div class="collection">'+icon('projects','Project folders','folder')+btn('projects','Choose project folder','Default','folder-name')+icon('cycle','Next project','phone')+'</div>'+
  (p?'<section class="project-group">'+projectDeck()+
  btn('rename',p.title,esc(p.title),'project-title')+'<div class="project-links">'+icon('deleteProject','Delete project','trash')+icon('open','Edit project','scissors')+icon('shareProject','Share project','share')+'</div></section>':'')+
@@ -197,15 +197,30 @@ function header(key){return '<header class="screen-head bar">'+btn(key?'backLaye
 function rail(){return '<div class="rail">'+btn('background','Canvas color','<span class="swatch"></span>','tile selected','style="background:'+draft.color+'"')+Array.from({length:12},(_,i)=>{const lyr=draft.layers[i];const tag=lyr?.kind==='null'?'N':String(i+1);const linkDot=(lyr&&lyr.parentIndex!=null)?'<sub style="font-size:9px;opacity:.85">→'+(lyr.parentIndex+1)+'</sub>':'';return btn('layer:'+i,'Layer '+(i+1),tag+linkDot,'tile '+(lyr?'occupied ':'')+(li===i&&layer()?'selected':''));}).join('')+'</div><div class="modes">'+btn('threeD','3D mode','3D','mode-btn '+(draft.threeD?'active':''))+icon('lighting','Lighting controls','bulb','mode-btn '+(draft.light.on?'active':''))+'</div>';}
 function transport(key){return '<div class="transport '+(key?'key-transport':'')+'">'+icon('play',playing?'Pause':'Play',playing?'pause':'play')+'<div class="layer-scrub">'+range('time','Layer playhead',frame,0,draft.frames)+'<div class="markers">'+(layer()?.keys||[]).map(k=>'<i style="left:'+100*k.frame/draft.frames+'%"></i>').join('')+'</div></div>'+icon('mute',muted?'Unmute':'Mute',muted?'mute':'sound')+'</div>';}
 function depthRail(key){return draft.threeD?'<div class="depth-rail '+(key?'depth-right':'')+'">'+range('viewAngle','3D viewing angle',draft.viewAngle||0,-60,60,1,'class="depth-range"')+'</div>':'';}
-function art(key){return '<div class="work-area '+(key?'key-area':'')+(key&&draft.threeD?' has-depth':'')+'"><div class="art-wrap"><div class="art '+(key&&grid?'checker':'')+'" aria-label="Layer canvas" style="'+(key&&grid?'':'background:'+draft.color)+'">'+(!key&&!draft.layerCanvas?mediaHTML(draft):'')+materials(draft,frame)+(key?'<span class="anchor"></span>':'')+'</div>'+(key?'':'<div class="caption">One finger to drag, two fingers to resize and rotate, double tap to reset.</div>')+'</div></div>';}
+function art(key){const isNull=key&&layer()?.kind==='null';const showAxes=isNull&&draft.showNullAxes!==false;return '<div class="work-area '+(key?'key-area':'')+(key&&draft.threeD?' has-depth':'')+'"><div class="art-wrap"><div class="art '+(key&&grid?'checker':'')+'" aria-label="Layer canvas" style="'+(key&&grid?'':'background:'+draft.color)+'">'+(!key&&!draft.layerCanvas?mediaHTML(draft):'')+materials(draft,frame)+(showAxes?'<div class="null-axes"><i></i></div>':(key?'<span class="anchor"></span>':''))+'</div>'+(key?'':'<div class="caption">One finger to drag, two fingers to resize and rotate, double tap to reset.</div>')+'</div></div>';}
 function tool(action,label,symbol){return btn(action,label,ic(symbol)+'<span>'+label+'</span>','');}
-function effectBar(){let list=effects.filter(x=>x[3]===fxGroup&&(!favoritesOnly||favorites.has(x[0])));const mix=layer()?.fxMix??100;return '<footer class="fxbar">'+(layer()?.fx?'<div class="fx-intensity-row"><span>'+esc(layer().fx)+'</span>'+range('fxMix','Effect intensity',mix,0,100)+'<output id="val-fxMix">'+Math.round(mix)+'%</output></div>':'')+'<div class="fxnav">'+icon('effectSearch','Search effects','search')+icon('closeFx','Close effect browser','down')+'</div><div class="fxrow">'+icon('favorites','Favorite effects','heart')+'<div class="fxlist">'+list.map(([name,slug])=>btn('fx:'+name,name,'<img alt="" src="'+asset('fx-girl-'+slug+'.jpg')+'"><span>'+name+'</span>','effect '+(layer()?.fx===name?'chosen':''))).join('')+'</div></div></footer>';}
+function effectBar(){
+ let list=effects.filter(x=>x[3]===fxGroup&&(!favoritesOnly||favorites.has(x[0])));
+ const mix=layer()?.fxMix??100;
+ return (layer()?.fx?'<div class="left-fx-slider">'+range('fxMix','Effect intensity',mix,0,100)+'</div>':'')+
+  '<footer class="fxbar"><div class="fxnav">'+
+  (layer()?.fx?btn('osParamLab','Effect Parameters','^','icon slim'):'')+
+  icon('effectSearch','Search effects','search')+icon('closeFx','Close effect browser','down')+'</div>'+
+  '<div class="fxrow">'+icon('favorites','Favorite effects','heart')+
+  '<div class="fxlist">'+list.map(([name,slug])=>btn('fx:'+name,name,'<img alt="" src="'+asset('fx-girl-'+slug+'.jpg')+'"><span>'+name+'</span>','effect '+(layer()?.fx===name?'chosen':''))).join('')+'</div></div></footer>';
+}
 function layers(){return header(false)+rail()+depthRail(false)+art(false)+transport(false)+(fxGroup?effectBar():'<footer class="layer-tools">'+btn('layerMenu','Layer effects','Layer<br>Effects','fx-label')+tool('layout','Layout','grid')+tool('colorFx','Color','brush')+tool('textLayer','Text','type')+tool('mirror','Mirror','mirror')+'</footer>');}
 function param(name,label,value,min,max,symbol){
  const resetArt=ic(symbol);
  return '<div class="param"><label>'+label+' <span id="val-'+name+'">'+Math.round(value)+'%</span><i class="spacer"></i>'+btn('curve','Transition curve','<i class="curve-icon"></i>')+btn('keyToggle','Toggle keyframe','<i class="pin-icon">↓</i>')+'</label><div>'+btn('reset:'+name,'Reset '+label,resetArt,'icon slim')+range(name,label,value,min,max)+'</div></div>';
 }
-function keys(){const l=layer(),p=poseAt(l,frame),dim=draft.threeD?'depth':'size';const axisSeg='<div class="axis-seg" role="group" aria-label="Rotation axis">'+[['pitch','X'],['turn','Y'],['roll','Z']].map(([id,lbl])=>btn('axisMode:'+id,lbl+' Rotation',lbl,axis===id?'active':'')).join('')+'</div>';return header(true)+'<div class="keyrail">'+[['mode3','3D mode','3D'],['grid','Transparency grid','⊞'],['nudgeUp','Move up',ic('up')],['nudgeLeft','Move left',ic('left')],['center','Center layer',ic('anchor')],['nudgeRight','Move right',ic('right')],['nudgeDown','Move down',ic('down')]].map(([a,b,c])=>btn(a,b,c,'key-btn '+((a==='mode3'&&draft.threeD)||(a==='grid'&&grid)?'active':''))).join('')+'</div><div class="path-line">Path '+btn('curve','Keyframe transition','<i class="curve-icon"></i>')+btn('keyToggle','Toggle position keyframe','⊙')+'</div>'+art(true)+depthRail(true)+'<div class="keybtns-bottom">'+icon('prevKey','Previous keyframe','left','step')+icon('nextKey','Next keyframe','right','step')+'</div>'+transport(true)+'<div class="params">'+param('opacity','Opacity',p.opacity,0,100,'sun')+param(dim,draft.threeD?'Depth':'Size',p[dim],draft.threeD?-90:1,draft.threeD?100:200,'move')+'<div class="turn">'+range('turn','Rotation',p[axis]||0,-180,180)+axisSeg+'<output id="angle">'+Math.round(p[axis]||0)+'°</output>'+btn('keyToggle','Set rotation keyframe','⊙')+'</div></div>';}
+function keys(){
+ const l=layer(),p=poseAt(l,frame),dim=draft.threeD?'depth':'size';
+ const isNull=l?.kind==='null';
+ const nullControls=isNull?'<div class="null-tools">'+btn('nullChildren','Control layers','⊞')+btn('toggleNullAxes','Toggle 3D axes','✛')+'</div>':'';
+ const axisSeg='<div class="axis-seg" role="group" aria-label="Rotation axis">'+[['roll','↷'],['pitch','↑↓'],['turn','←→']].map(([id,lbl])=>btn('axisMode:'+id,id+' rotation',lbl,axis===id?'active':'')).join('')+'</div>';
+ return header(true)+'<div class="keyrail">'+[['mode3','3D mode','3D'],['grid','Transparency grid','⊞'],['nudgeUp','Move up',ic('up')],['nudgeLeft','Move left',ic('left')],['center','Center layer',ic('anchor')],['nudgeRight','Move right',ic('right')],['nudgeDown','Move down',ic('down')]].map(([a,b,c])=>btn(a,b,c,'key-btn '+((a==='mode3'&&draft.threeD)||(a==='grid'&&grid)?'active':''))).join('')+'</div>'+nullControls+'<div class="path-line">Path '+btn('curve','Keyframe transition','<i class="curve-icon"></i>')+btn('keyToggle','Toggle position keyframe','⊙')+'</div>'+art(true)+depthRail(true)+'<div class="keybtns-bottom">'+icon('prevKey','Previous keyframe','left','step')+icon('nextKey','Next keyframe','right','step')+'</div>'+transport(true)+'<div class="params">'+param('opacity','Opacity',p.opacity,0,100,'sun')+param(dim,draft.threeD?'Depth':'Size',p[dim],draft.threeD?-90:1,draft.threeD?100:200,'move')+'<div class="turn">'+range('turn','Rotation',p[axis]||0,-180,180,1,'class="rot-ruler"')+axisSeg+'<output id="angle">'+Math.round(p[axis]||0)+'°</output>'+btn('keyToggle','Set rotation keyframe','↓')+'</div></div>';
+}
 function render(){device.style.setProperty('--project-ratio',projectRatio());drawInterface();}
 function clearPanel(){dismissOverlay();}
 function modal(html,cls='center',dim=true,style=''){panel=cls;overlay.innerHTML='<div class="scrim '+(dim?'':'clear')+'" data-a="closePanel"></div><section role="dialog" aria-modal="true" class="panel '+cls+'" style="'+style+'">'+html+'</section>';positionPopover(cls);const input=$('.inputbox',overlay);if(input)setTimeout(()=>{if(input.isConnected)input.focus()},20);}
@@ -213,7 +228,7 @@ function message(title,body){modal('<h2>'+esc(title)+'</h2><div class="body">'+e
 function confirmBox(title,action,yes){modal('<h2>'+esc(title)+'</h2><div class="choices">'+btn('closePanel','Cancel')+btn(action,yes)+'</div>');}
 function form(title,value,action){modal('<h2>'+esc(title)+'</h2><input class="inputbox" id="entry" maxlength="80" aria-label="'+esc(title)+'" value="'+esc(value)+'"><div class="choices">'+btn('closePanel','Cancel')+btn(action,'Done')+'</div>');}
 function menu(items,pos,title=''){modal((title?'<h2>'+esc(title)+'</h2>':'')+items.map(([a,label,disabled])=>btn(a,label,esc(label),'',disabled?'disabled':'')).join(''),'menu',true,pos);}
-function sourceMenu(){modal(['Cancel','Copy','Null Layer','Color','Photo','GIF','Stickers','Text','Animated Text','3D Object','Zaps!','Particles','Overlay'].map(label=>btn('source:'+label,label,esc(label),'',label==='Copy'&&!clipboard?'disabled':'')).join(''),'source');const el=$('.source');el.insertAdjacentHTML('afterend','<div class="importstrip" style="top:'+el.offsetHeight+'px">'+btn('source:Scene','Use scene','<div class="coverbox" style="background:'+(scene().sourceColor||scene().color)+'">'+mediaHTML(scene(),true)+'</div>','black')+btn('source:Photo','Import photo','+')+'</div>');seekComposition(overlay.querySelector('.importstrip .coverbox'),scene(),frame);}
+function sourceMenu(){modal(['Cancel','Copy','Null Layer','Color','Photo','GIF','Draw','Text','Animated Text','3D Object','Zaps!','Particles','Overlay'].map(label=>btn('source:'+label,label,esc(label),'',label==='Copy'&&!clipboard?'disabled':'')).join(''),'source');const el=$('.source');el.insertAdjacentHTML('afterend','<div class="importstrip" style="top:'+el.offsetHeight+'px">'+btn('source:Scene','Use scene','<div class="coverbox" style="background:'+(scene().sourceColor||scene().color)+'">'+mediaHTML(scene(),true)+'</div>','black')+btn('source:Photo','Import photo','+')+'</div>');seekComposition(overlay.querySelector('.importstrip .coverbox'),scene(),frame);}
 function layerMenu(){if(!layer())return sourceMenu();const pIdx=layer().parentIndex;const linkLabel=pIdx!=null?'Linked → Layer '+(pIdx+1):'Link to Null / Layer';menu([['keyframes','Edit Keyframes'],['linkLayerMenu',linkLabel],['mask',layer().mask?'Edit Mask':'Add Mask'],['editTitle','Edit Title'],['replace','Replace Content'],['deactivate',layer().active?'Deactivate':'Activate'],['clearLayer','Clear']],'left:57px;top:calc(var(--top) + 83px)',(layer().title||layer().kind[0].toUpperCase()+layer().kind.slice(1))+' Layer');}
 function linkLayerMenu(){
  const items=[['setParent:none','None (Unlink)',layer()?.parentIndex==null]];
@@ -348,7 +363,9 @@ function action(a){
  case 'open':openScene();break;
  case 'cycle':if(!p)break;selectCover((pi+1)%projects.length);break;
  case 'selectCover':selectCover(+arg);break;
- case 'coverInfo':message(p.title,p.scenes.length+' scene'+(p.scenes.length===1?'':'s')+' · '+frameTime(p.scenes.reduce((n,s)=>n+s.frames,0))+' · '+projectFPS()+' fps');break;
+ case 'coverInfo':modal('<div style="padding:16px 14px;text-align:center;line-height:1.7;font-size:14px"><div>Version: 4</div><div>Supports Project Undo: Yes</div><div>Resolution: '+(p.resolution||'1080p')+'</div><div>Format: '+(p.format||'4x5')+'</div><div>Frame Rate: '+projectFPS()+'fps</div><div>Scenes: '+p.scenes.length+' · '+frameTime(p.scenes.reduce((n,sc)=>n+sc.frames,0))+'</div></div><div style="border-top:1px solid #d9d9de">'+btn('clearUndoData','Delete Undo Data','Delete Undo Data','btn','style="width:100%;height:42px;color:var(--ink);border-bottom:1px solid #e2e2e7"')+btn('closePanel','Close','OK','btn','style="width:100%;height:42px;font-weight:650"')+'</div>');break;
+ case 'clearUndoData':undoState=null;clearPanel();notice('Undo data cleared');break;
+ case 'insiderInfo':message('OpenStar','100% open-source iOS video editor powered by Metal GPU, 50 atomic shaders (2,738 FX), 3D Engine, 380 bundled assets, and FFmpeg 9.0.3.');break;
  case 'duplicateProject':{const cloned=copy(p);cloned.id=uid();cloned.title=p.title+' Copy';p.scenes.forEach((_,i)=>cloned.scenes[i].id=uid());projects.splice(pi+1,0,cloned);persist();selectCover(pi+1);break;}
  case 'project':pi=+arg;clearPanel();render();break;
  case 'projects':searchList('project');break;
@@ -359,7 +376,7 @@ function action(a){
 
  case 'rename':form('Project Name',p.title,'saveName');break;
  case 'saveName':p.title=$('#entry').value.trim()||p.title;persist();clearPanel();render();break;
- case 'deleteProject':confirmBox('Delete '+p.title+'?','doDeleteProject','Delete');break;
+ case 'deleteProject':modal('<h2>Move to Trash?</h2><div class="body">Would you like to move "'+esc(p.title)+'" to the trash?</div><div class="choices">'+btn('closePanel','Cancel')+btn('doDeleteProject','Move')+'</div>');break;
  case 'doDeleteProject':projects.splice(pi,1);pi=0;persist();clearPanel();render();break;
  case 'quick':menu([['open','Open Project',!p],['newProject','New Project'],['projects','Browse Projects']],'left:8px;top:calc(var(--top) + 105px)');break;
  case 'libraryInfo':message('Effect Library','Open a project and choose New › Multi-Layer. Layout and Color open the effect strips.');break;
@@ -409,6 +426,25 @@ function action(a){
  case 'backLayers':screen='layers';clearPanel();render();break;
  case 'layer':{const index=+arg,was=index===li;li=index;render();lastControl=surface.querySelector('[data-a="layer:'+index+'"]');if(!layer())sourceMenu();else if(was)layerMenu();break;}
  case 'layerMenu':layerMenu();break;
+ case 'toggleNullAxes':draft.showNullAxes=draft.showNullAxes===false;render();break;
+ case 'nullChildren':{
+  const tiles=draft.layers.map((lyr,idx)=>{
+   if(!lyr||idx===li)return '';
+   const linked=lyr.parentIndex===li;
+   return btn('toggleChild:'+idx,'Layer '+(idx+1),String(idx+1)+(linked?'°':''),'tile '+(linked?'selected':''));
+  }).filter(Boolean).join('');
+  modal('<div style="padding:14px;text-align:center;font-size:14px">Choose which layers you want to control with this layer.<br>Tap again to remove a layer.</div><div style="display:flex;flex-wrap:wrap;justify-content:center;gap:8px;padding:0 14px 16px">'+(tiles||'<span style="color:#888">Add another layer first</span>')+'</div><div class="choices" style="grid-template-columns:1fr">'+btn('closePanel','Done')+'</div>');
+  break;
+ }
+ case 'toggleChild':{
+  const cIdx=Number(arg);
+  if(draft.layers[cIdx]&&cIdx!==li){
+   if(draft.layers[cIdx].parentIndex===li)delete draft.layers[cIdx].parentIndex;
+   else draft.layers[cIdx].parentIndex=li;
+   render();action('nullChildren');
+  }
+  break;
+ }
  case 'linkLayerMenu':linkLayerMenu();break;
  case 'setParent':{
   if(!layer())break;
